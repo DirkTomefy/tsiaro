@@ -4,20 +4,14 @@
       <ion-router-outlet />
 
       <ion-tab-bar slot="bottom">
-        <ion-tab-button tab="menu" href="/tabs/menu">
-          <ion-icon :icon="restaurantOutline" />
-          <ion-label>Menu</ion-label>
+        <ion-tab-button tab="accueil" href="/accueil">
+          <ion-icon :icon="homeOutline" />
+          <ion-label>Accueil</ion-label>
         </ion-tab-button>
 
-        <!-- <ion-tab-button tab="panier" href="/tabs/panier">
-          <ion-icon :icon="cartOutline" />
-          <ion-label>Panier</ion-label>
-          <ion-badge v-if="nombreArticles > 0" color="secondary">{{ nombreArticles }}</ion-badge>
-        </ion-tab-button> -->
-
-        <ion-tab-button tab="commandes" href="/tabs/commandes">
-          <ion-icon :icon="receiptOutline" />
-          <ion-label>Commandes</ion-label>
+        <ion-tab-button tab="nouveau" href="/evenements/nouveau">
+          <ion-icon :icon="addCircleOutline" />
+          <ion-label>Créer</ion-label>
         </ion-tab-button>
       </ion-tab-bar>
     </ion-tabs>
@@ -25,9 +19,14 @@
 </template>
 
 <script setup lang="ts">
-import { IonPage, IonTabs, IonRouterOutlet, IonTabBar, IonTabButton, IonIcon, IonLabel, IonBadge } from '@ionic/vue';
-import { restaurantOutline, cartOutline, receiptOutline } from 'ionicons/icons';
-// import { usePanier } from '@/composables/usePanier';
-
-// const { nombreArticles } = usePanier();
+import {
+  IonPage,
+  IonTabs,
+  IonRouterOutlet,
+  IonTabBar,
+  IonTabButton,
+  IonIcon,
+  IonLabel,
+} from '@ionic/vue';
+import { homeOutline, addCircleOutline } from 'ionicons/icons';
 </script>
