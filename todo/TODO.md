@@ -2,7 +2,8 @@
 
 Stack : **Ionic 9 + Vue 3 (TypeScript) + Capacitor 8 + Firebase (Auth anonyme + Firestore) + SQLite**
 Cible : **web mobile d'abord** (Firebase Hosting), **APK Android** ensuite.
-Durée : **10 jours de travail** (≈ 2 semaines). Si vous n'avez qu'une semaine, faites seulement les tâches **P1**.
+Durée : jours 1-3 faits, puis **2 jours de 4 h de dev maximum par personne** (jours 4 et 5).
+Si vous prenez du retard, faites seulement les tâches **P1**.
 
 Base de départ : reprenez les conventions de `ionic-code-tp/tp-partie2/app-reference`
 (`services/`, `composables/`, `types/`, `views/`, `router/`). Vous les connaissez déjà : ne réinventez rien.
@@ -11,17 +12,20 @@ Base de départ : reprenez les conventions de `ionic-code-tp/tp-partie2/app-refe
 
 ## Suivi du temps : règles
 
-- Chaque tâche dure **30 min maximum** en théorie. Les colonnes du tableau :
+- Chaque tâche dure **entre 5 et 30 min** en théorie, estimée au plus juste (ajouter un `v-model` = 5 min).
+  Les colonnes du tableau :
   - **Théo.** : temps théorique estimé, en minutes (déjà rempli) ;
   - **Réel** : temps réellement passé, en minutes (à remplir **juste après** la tâche, pas de mémoire le soir) ;
   - **✔** : mettre `x` quand le critère de la tâche est atteint.
 - Lancez un minuteur au début de chaque tâche (téléphone ou `ion-datetime`... ou simplement l'heure notée).
 - **[Tous]** = les deux travaillent ensemble : le temps compte pour **chacun** des deux dans le récapitulatif.
 - Pair programming : celui dont le prénom est indiqué est **pilote** (clavier), l'autre est **copilote**.
-- **Règle des 45 min** : si une tâche atteint 45 min (1,5 × 30), arrêtez-vous et écrivez une ligne dans le
-  *Journal des dépassements* (en bas) : ce qui bloque, ce que vous avez essayé. Puis découpez le reste en
-  nouvelles tâches de 30 min max (ID `J3-07b`, `J3-07c`...). Un dépassement n'est pas une faute :
-  c'est une information pour mieux estimer la suite.
+- **Règle du 1,5 ×** : si une tâche atteint 1,5 × son temps théorique (et au moins 15 min), arrêtez-vous et
+  écrivez une ligne dans le *Journal des dépassements* (en bas) : ce qui bloque, ce que vous avez essayé.
+  Puis découpez le reste en nouvelles tâches (ID `J4-07b`, `J4-07c`...). Un dépassement n'est pas une
+  faute : c'est une information pour mieux estimer la suite.
+- **Capacité** : 4 h (240 min) de dev par jour et par personne au maximum ; le planning en remplit
+  environ 200 pour laisser de la marge aux bugs.
 - Le soir : reportez les totaux du jour dans le **Récapitulatif** et commitez (`git commit -m "jour N: ..."`).
 - Priorités : **P1** = obligatoire pour le CDC · **P2** = important · **P3** = bonus.
 - Questions de compréhension : répondez par écrit dans `todo/REPONSES.md`, chacun à votre tour.
@@ -109,6 +113,8 @@ Docs : Firestore « Data model », Auth « Anonymous authentication ».
 | J2-07 | `firebase deploy --only firestore:rules` + Rules Playground : 1 cas autorisé, 1 cas refusé | Tsimbina | P1 | 25 | | |
 | J2-08 | Questions du jour | Tous | P1 | 20 | | |
 
+> **Reporté** : J2-04 → J4-11 ; J2-05 + J2-06 + J2-07 → J4-12 (pas encore de `firebase.json` dans le projet).
+
 **Fini quand** : le formulaire valide (sans enregistrer) et les règles refusent un `createurUid` qui n'est pas le sien.
 
 **Questions** :
@@ -149,8 +155,10 @@ utilisez `onIonViewWillEnter` / `onIonViewWillLeave`.
 | J3-05 | Erreur « requires an index » : créer l'index via le lien, comprendre pourquoi | Tomefy | P1 | 10 | | |
 | J3-06 | Page `/evenements/:id` (vue créateur) : afficher titre, type, date, description | Tsimbina | P1 | 25 | | ✔ |
 | J3-07 | Section Partager : lien `<origin>/e/<id>`, bouton Copier (`navigator.clipboard`), bouton Partager (`@capacitor/share`) | Tsimbina | P1 | 30 | | ✔ |
-| J3-08 | QR code du lien : `npm install qrcode @types/qrcode`, rendu dans une `<img>` | Tomefy | P1 | 30 | | |
+| J3-08 | QR code du lien : `npm install qrcode @types/qrcode`, rendu dans une `<img>` | Tomefy | P1 | 30 | | ✔ |
 | J3-09 | Questions du jour | Tous | P1 | 20 | | |
+
+> **Reporté** : J3-05 → bonus P3 (tri fait côté client pour l'instant) ; J3-09 → avec les questions du jour 4 (J4-21).
 
 **Fini quand** : un événement créé apparaît aussitôt dans la liste, et sa page montre un QR code lisible par un téléphone.
 
@@ -161,225 +169,128 @@ utilisez `onIonViewWillEnter` / `onIonViewWillLeave`.
 
 ---
 
-## Jour 4 — Fonctionnalité 3 (entrer) + mise en ligne
+## Jour 4 — Règles + entrer dans l'événement (3) + envoyer une photo (4) + mise en ligne
 
-**À apprendre** : paramètres de route (`useRoute().params`), gardes de navigation (`router.beforeEach`),
-Firebase Hosting et réécriture SPA. **La caméra du navigateur exige HTTPS** (sauf `localhost`) :
-c'est pour ça qu'on déploie dès maintenant.
+**À apprendre** : règles de sécurité Firestore (`request.auth.uid`, `exists()`), gardes de route
+(`beforeEnter`), `@capacitor/camera` (+ `@ionic/pwa-elements` sur le web), redimensionnement avec un
+`<canvas>`, base64 (+33 %), **limite de 1 Mio par document Firestore**, Firebase Hosting.
+**La caméra du navigateur exige HTTPS** (sauf `localhost`) : c'est pour ça qu'on déploie aujourd'hui.
+
+**Ordre / dépendances** : Tsimbina fait d'abord J4-13 (`rejoindre`) puis J4-16 (`envoyerPhoto`) :
+Tomefy en a besoin pour J4-03 et J4-08. En attendant, Tomefy avance sur la caméra (J4-05 à J4-07).
+Rappel : page → composable → service ; CSS de page > 10 lignes dans `src/theme/views/`.
 
 | ID | Tâche | Dev | Prio | Théo. | Réel | ✔ |
 |---|---|---|---|---|---|---|
-| J4-01 | Page `/e/:id` : charger l'événement (titre, date, type) ; message clair s'il n'existe pas | Tomefy | P1 | 30 | | |
-| J4-02 | Formulaire **Nom + Prénom** avec validation | Tomefy | P1 | 20 | | |
-| J4-03 | `src/services/participants.ts` : `rejoindre(evenementId, nom, prenom)` (`setDoc` sur `participants/{uid}`), `estParticipant(evenementId)` | Tsimbina | P1 | 30 | | |
-| J4-04 | Garde de route : `/e/:id/photos` redirige vers `/e/:id` si pas encore rejoint | Tomefy | P1 | 25 | | |
-| J4-05 | Mémoriser nom/prénom avec `@capacitor/preferences` (comme `stockage.ts`) pour pré-remplir | Tsimbina | P2 | 20 | | |
-| J4-06 | Vue créateur : liste des participants en temps réel | Tsimbina | P1 | 25 | | |
-| J4-07 | `firebase.json` : réécriture `"**"` vers `/index.html`, `npm run build`, `firebase deploy --only hosting` | Tsimbina | P1 | 25 | | |
-| J4-08 | Test réel : Tomefy crée, Tsimbina scanne le QR avec l'appareil photo, rejoint, apparaît chez Tomefy | Tous | P1 | 30 | | |
-| J4-09 | Questions du jour | Tous | P1 | 20 | | |
+| J4-01 | Page `/e/:id` : réutiliser `useEvenement` pour afficher titre, date, type ; message clair s'il n'existe pas | Tomefy | P1 | 15 | | |
+| J4-02 | Formulaire **Nom + Prénom** (`v-model` + validation champs obligatoires) | Tomefy | P1 | 15 | | |
+| J4-03 | Brancher « Rejoindre » : `ion-loading`, alerte d'erreur, redirection vers `/e/:id/photos` | Tomefy | P1 | 10 | | |
+| J4-04 | Garde de route : `/e/:id/photos` redirige vers `/e/:id` si pas encore rejoint (`estParticipant`) | Tomefy | P1 | 15 | | |
+| J4-05 | `npm install @capacitor/camera @ionic/pwa-elements`, `defineCustomElements` dans `main.ts` | Tomefy | P1 | 10 | | |
+| J4-06 | Page photos : boutons « Prendre une photo » / « Galerie » (`CameraSource.Camera` / `Photos`) + aperçu | Tomefy | P1 | 20 | | |
+| J4-07 | `src/utils/image.ts` : `compresser(dataUrl, largeurMax = 1080, qualite = 0.7)` ; si > 700 Ko, recommencer plus bas ; tester avec une grosse photo | Tomefy | P1 | 30 | | |
+| J4-08 | Brancher l'envoi : `ion-loading`, alerte succès / erreur | Tomefy | P1 | 10 | | |
+| J4-09 | SQLite (préparation du jour 5) : installer `@capacitor-community/sqlite` + `jeep-sqlite`, copier `sql-wasm.wasm` dans `public/assets/` | Tomefy | P1 | 15 | | |
+| J4-10 | Init web SQLite dans `main.ts` (`jeep-sqlite` dans le DOM, `initWebStore()`) + `src/services/base-locale.ts` : ouvrir la base, créer `evenements_rejoints` | Tomefy | P1 | 30 | | |
+| J4-11 | `npm i -g firebase-tools`, `firebase login`, `firebase init` (Firestore + Hosting) ; garder `firestore.indexes.json` | Tsimbina | P1 | 15 | | |
+| J4-12 | `firestore.rules` : `evenements` (lecture si connecté, écriture par le créateur) + `participants/{uid}` (chacun n'écrit que le sien) ; déployer + Playground : 1 cas autorisé, 1 refusé | Tsimbina | P1 | 25 | | |
+| J4-13 | `src/services/participants.ts` : `rejoindre(evenementId, nom, prenom)` (`setDoc` sur `participants/{uid}`), `estParticipant(evenementId)` | Tsimbina | P1 | 15 | | |
+| J4-14 | `ecouterParticipants` + composable `useParticipants` ; liste des participants en temps réel dans la page détail | Tsimbina | P1 | 20 | | |
+| J4-15 | `firebase.json` : réécriture `"**"` vers `/index.html`, `npm run build`, `firebase deploy --only hosting` | Tsimbina | P1 | 15 | | |
+| J4-16 | `src/services/photos.ts` : `envoyerPhoto(evenementId, image)` avec `auteurUid`, `auteurNom`, `serverTimestamp()` | Tsimbina | P1 | 10 | | |
+| J4-17 | Règles photos : auteur participant (`exists(...)`), `auteurUid == request.auth.uid`, `image.size() < 900000` + Playground | Tsimbina | P1 | 20 | | |
+| J4-18 | Mémoriser nom/prénom avec `@capacitor/preferences` (`stockage.ts`) pour pré-remplir le formulaire | Tsimbina | P2 | 10 | | |
+| J4-19 | README : installation, variables `.env`, commandes, URL de démo + « Limites connues » (uid anonyme perdu si navigateur vidé, pas de notif app fermée, taille photo limitée) | Tsimbina | P1 | 25 | | |
+| J4-20 | Test réel sur l'URL `*.web.app` : Tomefy crée, Tsimbina scanne le QR, rejoint, envoie une photo ; il apparaît chez Tomefy | Tous | P1 | 20 | | |
+| J4-21 | Questions du jour (+ celles du jour 3 si pas encore faites) | Tous | P1 | 10 | | |
 
-**Fini quand** : le test réel à deux téléphones fonctionne sur l'URL `*.web.app`.
+**Fini quand** : sur l'URL `*.web.app`, un invité scanne le QR, rejoint, envoie une photo (< 700 Ko dans
+Firestore), et un non-participant ne peut ni ouvrir `/e/:id/photos` ni envoyer de photo.
 
 **Questions** :
 1. Pourquoi le document participant a-t-il pour ID l'`uid` au lieu d'un ID auto-généré ?
-2. Pourquoi faut-il la réécriture vers `index.html` sur Firebase Hosting ?
-3. Que se passe-t-il si un invité ouvre le lien deux fois ? Est-il compté deux fois ?
-
----
-
-## Jour 5 — Fonctionnalité 4 (envoyer une photo)
-
-**À apprendre** : `@capacitor/camera` (et `@ionic/pwa-elements` pour le web), redimensionnement d'image
-avec un `<canvas>`, encodage base64 (+33 % de taille), **limite Firestore de 1 Mio par document**.
-
-| ID | Tâche | Dev | Prio | Théo. | Réel | ✔ |
-|---|---|---|---|---|---|---|
-| J5-01 | `npm install @capacitor/camera @ionic/pwa-elements`, `defineCustomElements` dans `main.ts` | Tomefy | P1 | 20 | | |
-| J5-02 | Boutons « Prendre une photo » / « Galerie » (`CameraSource.Camera` / `Photos`) + aperçu | Tomefy | P1 | 30 | | |
-| J5-03 | `src/utils/image.ts` : `compresser(dataUrl, largeurMax = 1080, qualite = 0.7)` via `canvas.toDataURL('image/jpeg', qualite)` | Tomefy | P1 | 30 | | |
-| J5-04 | Si résultat > 700 Ko, recommencer avec une qualité plus basse ; tester avec une grosse photo | Tomefy | P1 | 20 | | |
-| J5-05 | `src/services/photos.ts` : `envoyerPhoto(evenementId, image)` avec `auteurUid`, `auteurNom`, `serverTimestamp()` | Tsimbina | P1 | 30 | | |
-| J5-06 | `ecouterPhotos(evenementId, callback)` qui retourne le désabonnement | Tsimbina | P1 | 20 | | |
-| J5-07 | Règles photos : auteur participant (`exists(...)`), `auteurUid == request.auth.uid`, `image.size() < 900000` + Playground | Tsimbina | P1 | 30 | | |
-| J5-08 | Brancher l'envoi : `ion-loading`, toast succès / erreur | Tomefy | P1 | 25 | | |
-| J5-09 | Questions du jour | Tous | P1 | 20 | | |
-
-**Fini quand** : une photo prise sur le téléphone apparaît dans Firestore (< 700 Ko), et un non-participant ne peut pas en envoyer.
-
-**Questions** :
-1. Pourquoi une photo de 4 Mo ne peut-elle pas être stockée telle quelle dans un document Firestore ?
-2. Pourquoi la taille augmente-t-elle en base64 ?
+2. Pourquoi une photo de 4 Mo ne peut-elle pas être stockée telle quelle dans un document Firestore ?
 3. Pourquoi vérifier la taille **dans les règles** alors qu'on compresse déjà côté client ?
 
 ---
 
-## Jour 6 — Galerie triée par personne
+## Jour 5 — Galerie par personne (4) + notifier le créateur (5) + SQLite + rendu
 
-**À apprendre** : `computed` pour regrouper des données, composants Ionic de mise en page
-(`ion-segment`, `ion-accordion-group`, `ion-grid`, `ion-modal`).
+**À apprendre** : `computed` pour regrouper, `ion-segment` / `ion-accordion-group` / `ion-modal`,
+`docChanges()` de `onSnapshot` (type `added`), état global partagé, SQLite (`jeep-sqlite` sur le web,
+paramètres `?`).
+
+**Ordre / dépendances** : Tsimbina fait J5-08 (`usePhotos`) en premier : Tomefy en a besoin pour la
+galerie. J5-13 (Tsimbina) utilise `base-locale.ts` (J4-10, fait par Tomefy la veille) et J5-06.
 
 | ID | Tâche | Dev | Prio | Théo. | Réel | ✔ |
 |---|---|---|---|---|---|---|
-| J6-01 | `src/composables/usePhotos.ts` : écoute les photos d'un événement, se désabonne proprement | Tsimbina | P1 | 30 | | |
-| J6-02 | `computed` `photosParPersonne` : regroupe par `auteurUid` en `{ auteurNom, photos[] }` | Tsimbina | P1 | 25 | | |
-| J6-03 | Composant `GaleriePhotos.vue` : grille de miniatures (`ion-grid`, `ion-img`) | Tomefy | P1 | 30 | | |
-| J6-04 | Clic sur une miniature : `ion-modal` en plein écran | Tomefy | P1 | 25 | | |
-| J6-05 | Page `/e/:id/photos` : `ion-segment` « Toutes » / « Par personne » | Tomefy | P1 | 30 | | |
-| J6-06 | Vue « Par personne » : un `ion-accordion` par participant + nombre de photos en `ion-badge` | Tsimbina | P1 | 30 | | |
-| J6-07 | Réutiliser `GaleriePhotos.vue` dans la vue créateur (pas de copier-coller) | Tsimbina | P1 | 20 | | |
-| J6-08 | Filtre « Mes photos » | Tomefy | P2 | 20 | | |
-| J6-09 | Supprimer sa propre photo + règle correspondante | Tsimbina | P2 | 30 | | |
-| J6-10 | Questions du jour | Tous | P1 | 15 | | |
+| J5-01 | Composant `GaleriePhotos.vue` : grille de miniatures (`ion-grid`, `ion-img`) | Tomefy | P1 | 20 | | |
+| J5-02 | Clic sur une miniature : `ion-modal` en plein écran | Tomefy | P1 | 15 | | |
+| J5-03 | Page `/e/:id/photos` : `ion-segment` « Toutes » / « Par personne » | Tomefy | P1 | 15 | | |
+| J5-04 | Vue « Par personne » : un `ion-accordion` par participant + nombre de photos en `ion-badge` | Tomefy | P1 | 20 | | |
+| J5-05 | Réutiliser `GaleriePhotos.vue` dans la page détail (créateur), pas de copier-coller | Tomefy | P1 | 10 | | |
+| J5-06 | `executer(sql, params)` et `requete<T>(sql, params)` avec paramètres `?` uniquement ; test rapide | Tomefy | P1 | 15 | | |
+| J5-07 | Alerte « Rakoto Jean a rejoint … » / « … a envoyé une photo » (`afficherAlerte`) | Tomefy | P1 | 10 | | |
+| J5-08 | `ecouterPhotos(evenementId, callback)` + composable `usePhotos` (écoute, désabonnement) | Tsimbina | P1 | 20 | | |
+| J5-09 | `computed` `photosParPersonne` : regroupe par `auteurUid` en `{ auteurNom, photos[] }` | Tsimbina | P1 | 15 | | |
+| J5-10 | `src/composables/useNotifications.ts` : état global + écoute des `participants` de mes événements ; garder `docChanges()` `added` | Tsimbina | P1 | 25 | | |
+| J5-11 | Même chose pour les `photos` de mes événements | Tsimbina | P1 | 15 | | |
+| J5-12 | Ignorer le premier snapshot (sinon tous les anciens documents sont notifiés) + vérifier | Tsimbina | P1 | 10 | | |
+| J5-13 | Enregistrer dans `evenements_rejoints` à la création et en rejoignant ; accueil : afficher d'abord la liste SQLite, puis Firestore | Tsimbina | P1 | 25 | | |
+| J5-14 | Scénario de test (`todo/SCENARIO-TEST.md`) puis le dérouler sur 2 vrais téléphones, noter les bugs | Tous | P1 | 25 | | |
+| J5-15 | Correction de bugs (un bloc chacun ; `J5-15b`… si besoin) | Tous | P1 | 25 | | |
+| J5-16 | `npm run build` sans erreur `vue-tsc` ; règles Firestore : aucune règle « mode test » restante | Tous | P1 | 10 | | |
+| J5-17 | Répétition de la démo + chacun explique le code piloté par l'autre | Tous | P1 | 15 | | |
+| J5-18 | Questions du jour | Tous | P1 | 10 | | |
 
-**Fini quand** : avec 2 participants et quelques photos chacun, le regroupement est correct et une nouvelle photo apparaît sans recharger.
+**Fini quand** : avec 2 participants et quelques photos chacun, le regroupement est correct et une
+nouvelle photo apparaît sans recharger ; le créateur, app ouverte, voit une alerte en moins de 2 s ;
+en hors-ligne, l'accueil liste encore les événements (SQLite).
 
 **Questions** :
 1. Pourquoi regrouper côté client avec `computed` plutôt que faire une requête Firestore par personne ?
-2. Pourquoi a-t-on dupliqué `auteurNom` dans chaque photo au lieu de le lire dans `participants` ?
-
----
-
-## Jour 7 — Fonctionnalité 5 (notifier le créateur)
-
-**À apprendre** : `docChanges()` de `onSnapshot` (types `added` / `modified` / `removed`),
-état global partagé (comme `usePanier`), `ion-toast`, `@capacitor/local-notifications` (pour l'APK).
-
-| ID | Tâche | Dev | Prio | Théo. | Réel | ✔ |
-|---|---|---|---|---|---|---|
-| J7-01 | `src/composables/useNotifications.ts` : état global + écoute des `participants` de mes événements créés | Tsimbina | P1 | 30 | | |
-| J7-02 | Écoute des `photos` de mes événements ; ne garder que `docChanges()` de type `added` | Tsimbina | P1 | 25 | | |
-| J7-03 | Ignorer le premier snapshot (sinon tous les anciens documents sont notifiés) + vérifier | Tsimbina | P1 | 20 | | |
-| J7-04 | `ion-toast` « Rakoto Jean a rejoint ... » / « ... a envoyé une photo » | Tomefy | P1 | 25 | | |
-| J7-05 | Compteur de nouveautés non vues + `ion-badge` sur l'événement (comme le badge du panier) | Tomefy | P1 | 30 | | |
-| J7-06 | Remise à zéro du compteur à l'ouverture de l'événement | Tomefy | P1 | 15 | | |
-| J7-07 | Liste « Activité récente » dans la vue créateur | Tsimbina | P2 | 30 | | |
-| J7-08 | Test à 2 téléphones : toast en moins de 2 s | Tous | P1 | 20 | | |
-| J7-09 | Questions du jour | Tous | P1 | 15 | | |
-
-**Fini quand** : le créateur a l'app ouverte, un invité envoie une photo depuis un autre téléphone, le créateur voit un toast en moins de 2 s.
-
-**Questions** :
-1. Pourquoi faut-il ignorer le premier snapshot ?
-2. Ce système fonctionne-t-il si l'app du créateur est fermée ? Que faudrait-il pour que oui (FCM, Cloud Functions, plan Blaze) ?
-
----
-
-## Jour 8 — SQLite : stockage local
-
-**À apprendre** : `@capacitor-community/sqlite` (version compatible Capacitor 8), différence avec
-`Preferences` (clé/valeur) et avec le cache hors-ligne propre à Firestore. Sur le web, le plugin a besoin de
-**jeep-sqlite** + le fichier `sql-wasm.wasm` (copié dans `public/assets/`).
-Les tâches de Tsimbina dépendent de J8-03 et J8-04 : faites-les dans l'ordre.
-
-| ID | Tâche | Dev | Prio | Théo. | Réel | ✔ |
-|---|---|---|---|---|---|---|
-| J8-01 | Installer `@capacitor-community/sqlite` + `jeep-sqlite`, copier `sql-wasm.wasm` dans `public/assets/` | Tomefy | P1 | 30 | | |
-| J8-02 | Init web dans `main.ts` : `customElements.define('jeep-sqlite', ...)`, élément ajouté au DOM, `initWebStore()` (guide « Web usage » du plugin) | Tomefy | P1 | 30 | | |
-| J8-03 | `src/services/base-locale.ts` : ouvrir la base, créer les 2 tables | Tomefy | P1 | 30 | | |
-| J8-04 | `executer(sql, params)` et `requete<T>(sql, params)` avec paramètres `?` uniquement ; test rapide | Tomefy | P1 | 25 | | |
-| J8-05 | Enregistrer dans `evenements_rejoints` à la création et à l'entrée dans un événement | Tsimbina | P1 | 25 | | |
-| J8-06 | Accueil : afficher d'abord la liste SQLite, puis compléter avec Firestore si réseau | Tsimbina | P1 | 30 | | |
-| J8-07 | Envoi photo : si `navigator.onLine` est faux ou si l'envoi échoue, insérer dans `photos_en_attente` | Tsimbina | P1 | 30 | | |
-| J8-08 | Afficher « N photos en attente d'envoi » | Tsimbina | P1 | 20 | | |
-| J8-09 | Test hors-ligne (DevTools « Offline ») : accueil visible, photo mise en attente | Tous | P1 | 20 | | |
-| J8-10 | Questions du jour | Tous | P1 | 15 | | |
-
-**Fini quand** : en hors-ligne, l'accueil liste les événements et une photo prise est enregistrée en attente.
-
-**Questions** :
-1. Firestore a déjà un cache hors-ligne : que vous apporte SQLite en plus dans ce projet ?
-2. Pourquoi ne jamais construire une requête SQL par concaténation de chaînes ?
-3. Où sont physiquement stockées les données SQLite sur le web ? Et sur Android ?
-
----
-
-## Jour 9 — Synchronisation hors-ligne + APK Android
-
-**À apprendre** : `@capacitor/network` (événement `networkStatusChange`), idempotence d'une synchro,
-build Android avec Capacitor.
-
-| ID | Tâche | Dev | Prio | Théo. | Réel | ✔ |
-|---|---|---|---|---|---|---|
-| J9-01 | `npm install @capacitor/network`, état réseau réactif (`networkStatusChange`) | Tsimbina | P1 | 20 | | |
-| J9-02 | `src/services/synchro.ts` : envoyer chaque photo en attente, la supprimer de SQLite **seulement après** succès | Tsimbina | P1 | 30 | | |
-| J9-03 | Verrou `enCours` (pas deux synchros en même temps) ; lancer au démarrage et au retour du réseau | Tsimbina | P1 | 20 | | |
-| J9-04 | `ion-chip` « Hors ligne » dans l'en-tête | Tomefy | P1 | 20 | | |
-| J9-05 | Test : photo hors-ligne, retour réseau, la photo arrive chez le créateur | Tous | P1 | 20 | | |
-| J9-06 | `npm install @capacitor/android`, `npx cap add android`, `npm run build`, `npx cap sync` | Tomefy | P2 | 30 | | |
-| J9-07 | Permissions caméra dans `AndroidManifest.xml`, générer l'APK debug dans Android Studio | Tomefy | P2 | 30 | | |
-| J9-08 | Installer l'APK sur un téléphone et refaire le parcours complet | Tomefy | P2 | 30 | | |
-| J9-09 | Bandeau « Installer l'application Android » sur `/e/:id` (web) avec lien vers l'APK | Tsimbina | P2 | 25 | | |
-| J9-10 | Deep link : `assetlinks.json` sur Firebase Hosting | Tomefy | P3 | 30 | | |
-| J9-11 | Deep link : `intent-filter` Android + `@capacitor/app` (`appUrlOpen`) vers la bonne route | Tomefy | P3 | 30 | | |
-| J9-12 | Scanner de QR intégré (`@capacitor-mlkit/barcode-scanning`) : installation + permissions | Tsimbina | P3 | 30 | | |
-| J9-13 | Scanner : bouton « Scanner » sur l'accueil, redirection vers `/e/:id` | Tsimbina | P3 | 25 | | |
-| J9-14 | Questions du jour | Tous | P1 | 15 | | |
-
-**Fini quand** : photo prise hors-ligne puis réseau rétabli = photo visible chez le créateur sans action. L'APK s'installe sur un vrai téléphone.
-
-**Questions** :
-1. Que se passe-t-il si le réseau coupe au milieu de la synchro ? Une photo peut-elle être envoyée deux fois ? Comment l'éviter ?
-2. Quelles différences avez-vous constatées entre la version web et l'APK (caméra, SQLite, stockage) ?
-
----
-
-## Jour 10 — Finitions, tests, rendu
-
-| ID | Tâche | Dev | Prio | Théo. | Réel | ✔ |
-|---|---|---|---|---|---|---|
-| J10-01 | Écrire `todo/SCENARIO-TEST.md` : créer, partager QR, rejoindre, photos, notification, galerie, hors-ligne, synchro | Tous | P1 | 20 | | |
-| J10-02 | Dérouler le scénario sur 2 vrais téléphones, noter chaque bug | Tous | P1 | 30 | | |
-| J10-03 | Correction de bugs (bloc 1) — ajouter des blocs `J10-03b`... si besoin | Tomefy | P1 | 30 | | |
-| J10-04 | Correction de bugs (bloc 1) — idem | Tsimbina | P1 | 30 | | |
-| J10-05 | UI : couleurs dans `theme/variables.css`, icônes | Tomefy | P2 | 25 | | |
-| J10-06 | États vides (« Aucune photo pour l'instant ») et messages d'erreur en français | Tomefy | P1 | 25 | | |
-| J10-07 | `npm run build` sans erreur `vue-tsc`, aucun `any` | Tomefy | P1 | 25 | | |
-| J10-08 | Relire les règles Firestore : aucune règle « mode test » restante | Tsimbina | P1 | 20 | | |
-| J10-09 | README : installation, variables `.env`, commandes, URL de démo, lien APK | Tsimbina | P1 | 30 | | |
-| J10-10 | README « Limites connues » : uid anonyme perdu si navigateur vidé, pas de notif app fermée, taille photo limitée | Tous | P1 | 15 | | |
-| J10-11 | Répétition de la démo | Tous | P1 | 30 | | |
-| J10-12 | Chacun explique le code piloté par l'autre ; se poser mutuellement les questions de `REPONSES.md` | Tous | P1 | 30 | | |
+2. Pourquoi faut-il ignorer le premier snapshot ?
+3. Firestore a déjà un cache hors-ligne : que vous apporte SQLite en plus ? Pourquoi ne jamais concaténer du SQL ?
 
 ---
 
 ## Bonus (si vous êtes en avance) · P3
 
-Découpez chaque bonus en tâches de 30 min max avant de commencer, et ajoutez-les dans un tableau `Jour 11`.
+Coupé faute de temps (2 jours × 4 h). Découpez chaque bonus en tâches de 5 à 30 min avant de commencer,
+et ajoutez-les dans un tableau `Jour 6`.
 
-- Miniatures séparées (petit document `miniature` + document `image` HD) pour charger la galerie plus vite.
-- Le créateur peut clôturer l'événement (plus d'envoi de photos après clôture, appliqué dans les règles).
-- Téléchargement de toutes les photos d'un participant.
-- Émulateurs Firebase (`firebase emulators:start`) pour tester sans toucher la vraie base.
-- Notifications push réelles avec FCM + Cloud Functions (nécessite le plan Blaze).
+- Index composite + tri `orderBy("date", "desc")` côté Firestore (ancienne J3-05, aujourd'hui tri côté client).
+- Photos hors-ligne : table `photos_en_attente`, `@capacitor/network`, `synchro.ts` avec verrou, `ion-chip` « Hors ligne ».
+- Compteur de nouveautés non vues + `ion-badge` sur l'événement, remise à zéro à l'ouverture.
+- Liste « Activité récente » dans la vue créateur.
+- Filtre « Mes photos » et suppression de sa propre photo (+ règle).
+- APK Android : `npx cap add android`, permissions caméra, APK debug, test sur téléphone, bandeau « Installer l'app ».
+- Deep links (`assetlinks.json`, `intent-filter`, `appUrlOpen`) et scanner QR intégré (`@capacitor-mlkit/barcode-scanning`).
+- Miniatures séparées pour charger la galerie plus vite ; clôture d'un événement ; émulateurs Firebase ; push FCM (plan Blaze).
 
 ---
 
 ## Récapitulatif du temps (en minutes)
 
 Théorique = somme des tâches P1 + P2 du jour (hors P3). Une tâche **Tous** compte pour les deux.
-Écart = Réel − Théo. Un écart positif répété sur un même type de tâche (règles, SQLite...) indique
-une notion à retravailler.
+Écart = Réel − Théo. Jours 1-3 : ancienne estimation (30 min par défaut). Jours 4-5 : capacité
+**240 min/dev**, cible ≤ 205 min pour garder une marge.
 
 | Jour | Tomefy théo. | Tomefy réel | Tomefy écart | Tsimbina théo. | Tsimbina réel | Tsimbina écart |
 |---|---|---|---|---|---|---|
 | J1 | 105 | | | 150 | | |
 | J2 | 100 | | | 115 | | |
 | J3 | 120 | | | 130 | | |
-| J4 | 125 | | | 150 | | |
-| J5 | 145 | | | 100 | | |
-| J6 | 120 | | | 150 | | |
-| J7 | 105 | | | 140 | | |
-| J8 | 150 | | | 140 | | |
-| J9 | 145 | | | 130 | | |
-| J10 | 220 | | | 205 | | |
-| **Total** | **1365** | | | **1410** | | |
+| J4 | 200 | | | 185 | | |
+| J5 | 190 | | | 195 | | |
+| **Total** | **715** | | | **775** | | |
 
 ---
 
 ## Journal des dépassements
 
-À remplir dès qu'une tâche atteint 45 min.
+À remplir dès qu'une tâche atteint 1,5 × son temps théorique.
 
 | ID | Dev | Temps passé | Ce qui bloquait | Ce qui a débloqué / nouvelle découpe |
 |---|---|---|---|---|
@@ -396,7 +307,7 @@ une notion à retravailler.
 | 404 en ouvrant `/e/abc` en ligne | Réécriture `index.html` manquante dans `firebase.json` |
 | `The query requires an index` | Cliquer le lien de l'erreur pour créer l'index composite |
 | Les toasts arrivent en double | `onSnapshot` jamais désabonné : la page s'est abonnée plusieurs fois |
-| Tous les anciens événements notifiés au démarrage | Premier snapshot non ignoré (jour 7) |
+| Tous les anciens événements notifiés au démarrage | Premier snapshot non ignoré (J5-12) |
 | `Document exceeds maximum size` | Compression insuffisante : baisser largeur ou qualité |
 | SQLite web : `jeep-sqlite element not present` | Élément non ajouté au DOM ou `sql-wasm.wasm` absent de `public/assets/` |
 | Le créateur a « perdu » ses événements | Nouvel `uid` anonyme (navigateur vidé ou autre appareil) : limite connue |
