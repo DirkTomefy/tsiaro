@@ -35,44 +35,62 @@
 
           <p v-if="chargement" class="nb-muted">Chargement...</p>
 
-          <ul v-else-if="evenements.length" class="nb-list">
-            <!-- Carte = zone « ouvrir » + pied avec l'action Partager (2 boutons frères, jamais imbriqués) -->
-            <li v-for="evt in evenements" :key="evt.id" class="nb-card accueil__carte">
-              <button type="button" class="accueil__ouvrir" @click="ouvrir(evt.id)">
-                <!-- Pavé date façon calendrier : la date prévue se lit au premier coup d'œil -->
-                <time class="accueil__date" :datetime="evt.date.toDate().toISOString()">
-                  <span class="accueil__date-petit">{{ jourSemaine(evt.date) }}</span>
-                  <span class="accueil__date-jour">{{ evt.date.toDate().getDate() }}</span>
-                  <span class="accueil__date-petit">{{ mois(evt.date) }}</span>
-                </time>
-                <!-- Infos empilées (une par ligne) : rendu identique quelle que soit la longueur -->
-                <span class="accueil__infos">
-                  <h3 class="accueil__titre">{{ evt.titre }}</h3>
-                  <span class="accueil__ligne">
-                    <ion-icon :icon="timeOutline" aria-hidden="true" />
-                    {{ compteARebours(evt.date.toDate()) }}
+          <!-- Filtre : Tous / À venir / Terminés -->
+          <template v-else-if="evenements.length">
+            <ion-segment v-model="filtre" class="accueil__filtre">
+              <ion-segment-button v-for="f in FILTRES" :key="f.valeur" :value="f.valeur">
+                <ion-label>{{ f.label }}</ion-label>
+              </ion-segment-button>
+            </ion-segment>
+
+            <p v-if="!evenementsFiltres.length" class="nb-muted accueil__vide">
+              {{ filtre === 'a-venir' ? 'Aucun événement à venir.' : 'Aucun événement terminé.' }}
+            </p>
+
+            <ul v-else class="nb-list accueil__liste">
+              <!-- Carte = zone « ouvrir » + pied avec l'action Partager (2 boutons frères, jamais imbriqués) -->
+              <li
+                v-for="evt in evenementsFiltres"
+                :key="evt.id"
+                class="nb-card accueil__carte"
+                :class="{ 'accueil__carte--terminee': estTermine(evt) }"
+              >
+                <button type="button" class="accueil__ouvrir" @click="ouvrir(evt.id)">
+                  <!-- Pavé date façon calendrier : la date prévue se lit au premier coup d'œil -->
+                  <time class="accueil__date" :datetime="evt.date.toDate().toISOString()">
+                    <span class="accueil__date-petit">{{ jourSemaine(evt.date) }}</span>
+                    <span class="accueil__date-jour">{{ evt.date.toDate().getDate() }}</span>
+                    <span class="accueil__date-petit">{{ mois(evt.date) }}</span>
+                  </time>
+                  <!-- Infos empilées (une par ligne) : rendu identique quelle que soit la longueur -->
+                  <span class="accueil__infos">
+                    <h3 class="accueil__titre">{{ evt.titre }}</h3>
+                    <span class="accueil__ligne">
+                      <ion-icon :icon="timeOutline" aria-hidden="true" />
+                      {{ compteARebours(evt.date.toDate()) }}
+                    </span>
+                    <span v-if="evt.lieu" class="accueil__ligne">
+                      <ion-icon :icon="locationOutline" aria-hidden="true" />
+                      <span class="accueil__texte-coupe">{{ evt.lieu }}</span>
+                    </span>
                   </span>
-                  <span v-if="evt.lieu" class="accueil__ligne">
-                    <ion-icon :icon="locationOutline" aria-hidden="true" />
-                    <span class="accueil__texte-coupe">{{ evt.lieu }}</span>
-                  </span>
-                </span>
-                <ion-icon class="accueil__chevron" :icon="chevronForwardOutline" aria-hidden="true" />
-              </button>
-              <div class="accueil__pied">
-                <span class="nb-badge nb-badge--accent">{{ libelleType(evt.type) }}</span>
-                <ion-button
-                  fill="outline"
-                  size="small"
-                  :aria-label="`Copier le lien de ${evt.titre}`"
-                  @click="copierLien(evt.id)"
-                >
-                  <ion-icon slot="start" :icon="shareSocialOutline" />
-                  Partager
-                </ion-button>
-              </div>
-            </li>
-          </ul>
+                  <ion-icon class="accueil__chevron" :icon="chevronForwardOutline" aria-hidden="true" />
+                </button>
+                <div class="accueil__pied">
+                  <span class="nb-badge nb-badge--accent">{{ libelleType(evt.type) }}</span>
+                  <ion-button
+                    fill="outline"
+                    size="small"
+                    :aria-label="`Copier le lien de ${evt.titre}`"
+                    @click="copierLien(evt.id)"
+                  >
+                    <ion-icon slot="start" :icon="shareSocialOutline" />
+                    Partager
+                  </ion-button>
+                </div>
+              </li>
+            </ul>
+          </template>
 
           <div v-else class="nb-empty">
             <div class="nb-icon-bubble" aria-hidden="true">
@@ -92,7 +110,7 @@
 import { useRouter } from 'vue-router';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton,
-  IonIcon, IonContent,
+  IonIcon, IonContent, IonSegment, IonSegmentButton, IonLabel,
 } from '@ionic/vue';
 import {
   addOutline, arrowForwardOutline, calendarOutline, chevronForwardOutline, locationOutline,
@@ -106,7 +124,13 @@ import { compteARebours } from '@/utils/date';
 
 const router = useRouter();
 
-const { evenements, chargement } = useMesEvenements();
+const { evenements, evenementsFiltres, filtre, estTermine, chargement } = useMesEvenements();
+
+const FILTRES = [
+  { valeur: 'tous', label: 'Tous' },
+  { valeur: 'a-venir', label: 'À venir' },
+  { valeur: 'termines', label: 'Terminés' },
+] as const;
 const { copierLien } = useCopieLien();
 
 function goToCreate() {

@@ -105,3 +105,32 @@
 @media (prefers-reduced-motion: reduce) {
   .accueil__carte { transition: none; }
 }
+
+.accueil__liste { gap: var(--space-6); }
+
+.accueil__filtre {
+  margin: var(--space-4) 0;
+  border: var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--color-background);
+  --background: var(--color-background);
+}
+.accueil__filtre ion-segment-button {
+  --color: var(--color-text);
+  --color-checked: var(--color-text);
+  --background-checked: var(--color-primary);
+  --indicator-height: 0;
+  --border-radius: var(--radius-pill);
+  --padding-start: var(--space-1);
+  --padding-end: var(--space-1);
+  min-width: 0;
+  min-height: 40px;
+  margin: 3px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.accueil__vide { margin-top: var(--space-4); text-align: center; }
+
+.accueil__carte--terminee .accueil__date { background: var(--color-surface); }

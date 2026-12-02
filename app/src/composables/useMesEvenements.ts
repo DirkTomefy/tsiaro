@@ -1,11 +1,13 @@
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { onIonViewWillEnter, onIonViewWillLeave } from '@ionic/vue';
 import type { Unsubscribe } from 'firebase/firestore';
 import { auth } from '@/services/firebase';
 import { ecouterMesEvenements } from '@/services/evenements';
 import type { Evenement } from '@/types/tsiaro';
+import { joursAvant } from '@/utils/date';
 
-/** Liste temps réel des événements créés par l'utilisateur connecté. */
+export type FiltreEvenements = 'tous' | 'a-venir' | 'termines';
+
 export function useMesEvenements() {
   const evenements = ref<Evenement[]>([]);
   const chargement = ref(true);
@@ -26,5 +28,20 @@ export function useMesEvenements() {
     desabonner = null;
   });
 
-  return { evenements, chargement };
+  
+  const aVenir = computed(() => evenements.value.filter((e) => joursAvant(e.date.toDate()) >= 0));
+  const termines = computed(() =>
+    evenements.value.filter((e) => joursAvant(e.date.toDate()) < 0).reverse()
+  );
+
+  const filtre = ref<FiltreEvenements>('tous');
+  const evenementsFiltres = computed<Evenement[]>(() => {
+    if (filtre.value === 'a-venir') return aVenir.value;
+    if (filtre.value === 'termines') return termines.value;
+    return [...aVenir.value, ...termines.value];
+  });
+
+  const estTermine = (e: Evenement) => joursAvant(e.date.toDate()) < 0;
+
+  return { evenements, evenementsFiltres, filtre, estTermine, chargement };
 }
