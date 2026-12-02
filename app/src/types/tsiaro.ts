@@ -11,6 +11,7 @@ export const TYPEEVENEMENTS = [
 export type TypeEvenement = (typeof TYPEEVENEMENTS)[number]['value'];
 
 export interface Evenement {
+  id: string; // id du document Firestore (pas stocké dans le document)
   titre: string;
   type: TypeEvenement;
   date: Timestamp;

@@ -4,3 +4,11 @@ export function aujourdhui(): string {
   const jour = String(d.getDate()).padStart(2, '0');
   return `${d.getFullYear()}-${mois}-${jour}`;
 }
+/** Nombre de jours entre aujourd'hui et `date` (négatif si passée), heures ignorées. */
+export function joursAvant(date: Date): number {
+  const debut = new Date();
+  debut.setHours(0, 0, 0, 0);
+  const cible = new Date(date);
+  cible.setHours(0, 0, 0, 0);
+  return Math.round((cible.getTime() - debut.getTime()) / 86_400_000);
+}
