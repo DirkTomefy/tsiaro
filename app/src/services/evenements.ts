@@ -14,7 +14,7 @@ import { auth, DB } from "@/services/firebase";
 import type { Evenement, NouvelleEvenement } from "@/types/tsiaro";
 const COLLECTION = "evenements";
 
-export type EvenementAvecId = Evenement & { id: string };
+type EvenementFirestore = Omit<Evenement, "id">;
 
 export async function creerEvenement(data: NouvelleEvenement): Promise<string> {
   const user = auth.currentUser;
@@ -37,19 +37,19 @@ export async function creerEvenement(data: NouvelleEvenement): Promise<string> {
 }
 
 
-export async function getEvenement(id: string): Promise<EvenementAvecId | null> {
+export async function getEvenement(id: string): Promise<Evenement | null> {
   const snap = await getDoc(doc(DB, COLLECTION, id));
   if (!snap.exists()) {
     return null;
   }
-  return { id: snap.id, ...(snap.data() as Evenement) };
+  return { id: snap.id, ...(snap.data() as EvenementFirestore) };
 }
 
 
 
 export function ecouterMesEvenements(
   uid: string,
-  callback: (evenements: EvenementAvecId[]) => void
+  callback: (evenements: Evenement[]) => void
 ): Unsubscribe {
   const q = query(
     collection(DB, COLLECTION),
@@ -59,7 +59,7 @@ export function ecouterMesEvenements(
   return onSnapshot(q, (snapshot) => {
     const evenements = snapshot.docs.map((d) => ({
       id: d.id,
-      ...(d.data() as Evenement),
+      ...(d.data() as EvenementFirestore),
     }));
     callback(evenements);
   });

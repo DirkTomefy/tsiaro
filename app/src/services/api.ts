@@ -29,27 +29,3 @@ async function requete<T>(chemin: string, options: RequestInit = {}): Promise<T>
   }
   return donnees as T;
 }
-
-
-
-// export default {
-//   getCategories() : Promise<Categorie[]> {
-//     return requete<Categorie[]>('/categories');
-//   },
-
-//   getPlats(categorieId : string | null = null) :  Promise<Plat[]> {
-//     return requete<Plat[]>(categorieId ? `/plats?categorie=${categorieId}` : '/plats');
-//   },
-
-//   getPlat(id : number) : Promise<Plat> {
-//     return requete<Plat>(`/plats/${id}`);
-//   },
-
-//   getCommandes() : Promise<Commande[]> {
-//     return requete<Commande[]>('/commandes');
-//   },
-
-//   creerCommande(commande: NouvelleCommande) : Promise<Commande> {
-//     return requete<Commande>('/commandes', { method: 'POST', body: JSON.stringify(commande) });
-//   },
-// };

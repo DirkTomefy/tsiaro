@@ -72,12 +72,12 @@ import {
 import { addOutline, arrowForwardOutline, calendarOutline, locationOutline } from 'ionicons/icons';
 import type { Timestamp, Unsubscribe } from 'firebase/firestore';
 import { auth } from '@/services/firebase';
-import { ecouterMesEvenements, type EvenementAvecId } from '@/services/evenements';
-import { TYPEEVENEMENTS, type TypeEvenement } from '@/types/tsiaro';
+import { ecouterMesEvenements } from '@/services/evenements';
+import { TYPEEVENEMENTS, type Evenement, type TypeEvenement } from '@/types/tsiaro';
 
 const router = useRouter();
 
-const evenements = ref<EvenementAvecId[]>([]);
+const evenements = ref<Evenement[]>([]);
 const chargement = ref(true);
 let desabonner: Unsubscribe | null = null;
 
