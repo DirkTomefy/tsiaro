@@ -2,7 +2,12 @@
   <ion-page>
     <ion-header>
       <ion-toolbar>
-        <ion-title>Accueil</ion-title>
+        <ion-title>
+          <span class="brand">
+            <img class="brand__logo" src="/logo.svg" alt="" />
+            Tsiaro
+          </span>
+        </ion-title>
         <ion-buttons slot="end">
           <ion-button @click="goToCreate">
             <ion-icon slot="start" :icon="addOutline" />
@@ -106,3 +111,8 @@ function formaterDate(date: Timestamp): string {
   return date.toDate().toLocaleDateString('fr-FR', { dateStyle: 'medium' });
 }
 </script>
+
+<style scoped>
+.brand { display: inline-flex; align-items: center; gap: 10px; }
+.brand__logo { width: 34px; height: 34px; display: block; }
+</style>
