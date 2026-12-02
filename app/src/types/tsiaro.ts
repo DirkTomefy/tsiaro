@@ -1,0 +1,50 @@
+import { Timestamp } from "firebase/firestore";
+
+export const TYPEEVENEMENTS = [ 
+    {value : 'anniversaire', label : 'Anniversaire'},
+    {value : 'mariage', label : 'Mariage'},
+    {value : 'bapteme', label : 'Baptême'},
+    {value : 'soiree', label : 'Soirée'},
+    {value : 'autre', label : 'Autre'},
+] as const ;
+
+export type TypeEvenement = (typeof TYPEEVENEMENTS)[number]['value'];
+
+export interface Evenement {
+  titre: string;
+  type: TypeEvenement;
+  date: Timestamp;
+  description: string;
+  lieu: string;
+  createurUid: string;
+  createurNom: string;
+  creeLe: Timestamp;
+}
+
+export interface Participant {
+  nom: string;
+  prenom: string;
+  rejointLe: Timestamp;
+}
+
+export interface Photo {
+  auteurUid: string;
+  auteurNom: string;
+  image: string; // data URL JPEG base64
+  creeLe: Timestamp;
+}
+
+export interface NouvelleEvenement {
+  titre: string;
+  type: TypeEvenement;
+  description: string;
+  lieu: string;
+  nomUser: string;
+  date: string;
+}
+
+
+export interface ErreurFormulaire {
+  value: Partial<Record<keyof NouvelleEvenement, string>>;
+  url?: string;
+}

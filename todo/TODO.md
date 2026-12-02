@@ -69,24 +69,28 @@ Docs : Firestore « Data model », Auth « Anonymous authentication ».
 
 | ID | Tâche | Dev | Prio | Théo. | Réel | ✔ |
 |---|---|---|---|---|---|---|
-| J1-01 | Créer le projet Ionic Vue TS (copie de la structure de `app-reference`), `npm run dev` fonctionne | Tomefy | P1 | 30 | | |
-| J1-02 | Alias `@/`, `.gitignore` (`node_modules`, `dist`, `.env`), premier commit | Tomefy | P1 | 15 | | |
-| J1-03 | Routes + pages vides : `/accueil`, `/evenements/nouveau`, `/evenements/:id`, `/e/:id`, `/e/:id/photos` | Tomefy | P1 | 30 | | |
-| J1-04 | Console Firebase : projet (plan **Spark**), ajouter une app **Web** | Tsimbina | P1 | 15 | | |
-| J1-05 | Activer **Firestore** (mode test) et **Authentication > Anonyme** | Tsimbina | P1 | 10 | | |
-| J1-06 | `npm install firebase`, `src/services/firebase.ts` exporte `app`, `db`, `auth` ; config dans `.env` (`VITE_FIREBASE_...`) | Tsimbina | P1 | 30 | | |
-| J1-07 | Exercice jetable : bouton qui écrit `test/ping` (`setDoc`) puis le relit (`getDoc`), vérifier dans la console, puis supprimer | Tous | P1 | 30 | | |
-| J1-08 | `src/services/auth.ts` : `connexionAnonyme()` (`signInAnonymously`) + `onAuthStateChanged` | Tsimbina | P1 | 30 | | |
+| J1-01 | Créer le projet Ionic Vue TS (copie de la structure de `app-reference`), `npm run dev` fonctionne | Tomefy | P1 | 20 | 10 | ✔ |
+| J1-02 | Alias `@/`, `.gitignore` (`node_modules`, `dist`, `.env`), premier commit | Tomefy | P1 | 15 | 5 | ✔ |
+| J1-03 | Routes + pages vides : `/accueil`, `/evenements/nouveau`, `/evenements/:id`, `/e/:id`, `/e/:id/photos` | Tomefy | P1 | 20 | 20 | ✔ |
+| J1-04 | Console Firebase : projet (plan **Spark**), ajouter une app **Web** | Tsimbina | P1 | 15 | | ✔ |
+| J1-05 | Activer **Firestore** (mode test) et **Authentication > Anonyme** | Tsimbina | P1 | 10 | | ✔ |
+| J1-06 | `npm install firebase`, `src/services/firebase.ts` exporte `app`, `db`, `auth` ; config dans `.env` (`VITE_FIREBASE_...`) | Tsimbina | P1 | 30 | | ✔ |
+| J1-07 | Exercice jetable : bouton qui écrit `test/ping` (`setDoc`) puis le relit (`getDoc`), vérifier dans la console, puis supprimer | Tous | P1 | 30 | | ✔ |
+| J1-08 | `src/services/auth.ts` : `connexionAnonyme()` (`signInAnonymously`) + `onAuthStateChanged` | Tsimbina | P1 | 30 | | ✔ |
 | J1-09 | Appeler la connexion dans `main.ts` **avant** `app.mount` (comme `restaurerPanier()`), afficher l'`uid` | Tsimbina | P1 | 15 | | |
-| J1-10 | Questions du jour dans `REPONSES.md` | Tous | P1 | 20 | | |
+| J1-10 | Questions du jour dans `REPONSES.md` | Tous | P1 | 20 | | ✔ |
 
 **Fini quand** : l'app se connecte en anonyme, l'`uid` s'affiche dans la console, et recharger donne **le même** `uid`.
 
 **Questions** :
 1. Pourquoi l'`uid` anonyme reste le même après rechargement ? Que se passe-t-il si on vide les données du navigateur ?
-2. Quelle est la différence entre `setDoc` et `addDoc` ?
-3. Pourquoi peut-on publier la config Firebase dans le code client sans danger, à condition d'avoir des règles ?
+- Car elle est stocké dans le LocalStorage. Lorsque les données du navigateur sont vidées , firestore recrée un autre utilisateur
 
+2. Quelle est la différence entre `setDoc` et `addDoc` ?
+- `setDoc` agit comme un update et `addDoc` comme un insert
+
+3. Pourquoi peut-on publier la config Firebase dans le code client sans danger, à condition d'avoir des règles ?
+- La sécurité réelle des données repose entièrement sur les règles de sécurité côté serveur et sur l'authentification des utilisateurs
 ---
 
 ## Jour 2 — Types, règles de sécurité, formulaire de création
@@ -96,9 +100,9 @@ Docs : Firestore « Data model », Auth « Anonymous authentication ».
 
 | ID | Tâche | Dev | Prio | Théo. | Réel | ✔ |
 |---|---|---|---|---|---|---|
-| J2-01 | `src/types/evenement.ts` : `Evenement`, `NouvelEvenement`, `Participant`, `Photo`, type union `TypeFete` | Tomefy | P1 | 20 | | |
-| J2-02 | `NouvelEvenementPage.vue` : `ion-input` (titre, nom créateur), `ion-select` (type), `ion-datetime`, `ion-textarea` | Tomefy | P1 | 30 | | |
-| J2-03 | Validation : champs obligatoires, date non passée, messages d'erreur sous les champs | Tomefy | P1 | 30 | | |
+| J2-01 | `src/types/evenement.ts` : `Evenement`, `NouvelEvenement`, `Participant`, `Photo`, type union `TypeFete` | Tomefy | P1 | 20 | | ✔ |
+| J2-02 | `NouvelEvenementPage.vue` : `ion-input` (titre, nom créateur), `ion-select` (type), `ion-datetime`, `ion-textarea` | Tomefy | P1 | 30 | | ✔ |
+| J2-03 | Validation : champs obligatoires, date non passée, messages d'erreur sous le+ | Tomefy | P1 | 30 | | |
 | J2-04 | `npm i -g firebase-tools`, `firebase login`, `firebase init` (Firestore + Hosting) | Tsimbina | P1 | 20 | | |
 | J2-05 | `firestore.rules` pour `evenements` : lecture si connecté, création si `createurUid == request.auth.uid`, modif/suppression par le créateur | Tsimbina | P1 | 30 | | |
 | J2-06 | Règles `participants/{uid}` : chacun n'écrit **que** son propre document | Tsimbina | P1 | 20 | | |
@@ -109,9 +113,25 @@ Docs : Firestore « Data model », Auth « Anonymous authentication ».
 
 **Questions** :
 1. Pourquoi `serverTimestamp()` plutôt que `new Date()` pour `creeLe` ?
-2. Sans règles, que pourrait faire un invité malveillant avec l'ID d'un événement ?
-3. Dans les règles, quelle est la différence entre `resource.data` et `request.resource.data` ?
+- Car la création de l'evenement dépend du serveur et chaque appareil peuvent avoir leur propres dates .
 
+2. Sans règles, que pourrait faire un invité malveillant avec l'ID d'un événement ?
+- Il pourra changé les informations d'un événement d'une autre personne 
+
+3. Dans les règles, quelle est la différence entre `resource.data` et `request.resource.data` ?
+| Critère | `resource.data` | `request.resource.data` |
+|---|---|---|
+| Signification | Données actuelles du document | Nouvelles données demandées |
+| État | Ancien état (BEFORE) | Nouvel état (AFTER) |
+| `get` | Contient les données du document | Non pertinent |
+| `create` | Document inexistant | Contient les données à créer |
+| `update` | Contient les anciennes données | Contient les données après modification |
+| `delete` | Contient les données à supprimer | Document inexistant |
+| Utilisation | Vérifier les valeurs existantes | Vérifier les valeurs que le client veut enregistrer |
+
+**Autrement dit :**
+- `resource.data` = ce qui existe déjà dans Firestore.
+- `request.resource.data` = ce que le client veut enregistrer dans Firestore.
 ---
 
 ## Jour 3 — Fonctionnalité 1 (créer) et 2 (partager)
@@ -122,10 +142,10 @@ utilisez `onIonViewWillEnter` / `onIonViewWillLeave`.
 
 | ID | Tâche | Dev | Prio | Théo. | Réel | ✔ |
 |---|---|---|---|---|---|---|
-| J3-01 | `src/services/evenements.ts` : `creerEvenement(data)`, `getEvenement(id)` (les pages n'appellent jamais Firestore directement) | Tsimbina | P1 | 30 | | |
-| J3-02 | `ecouterMesEvenements(uid, callback)` qui retourne la fonction de désabonnement | Tsimbina | P1 | 25 | | |
-| J3-03 | Brancher le formulaire : `ion-loading`, `ion-toast` en cas d'erreur, redirection vers `/evenements/:id` | Tomefy | P1 | 30 | | |
-| J3-04 | Accueil : liste « Mes événements » en temps réel, abonnement dans `onIonViewWillEnter`, désabonnement dans `onIonViewWillLeave` | Tomefy | P1 | 30 | | |
+| J3-01 | `src/services/evenements.ts` : `creerEvenement(data)`, `getEvenement(id)` (les pages n'appellent jamais Firestore directement) | Tsimbina | P1 | 30 | | ✔ |
+| J3-02 | `ecouterMesEvenements(uid, callback)` qui retourne la fonction de désabonnement | Tsimbina | P1 | 25 | | ✔ |
+| J3-03 | Brancher le formulaire : `ion-loading`, `ion-toast` en cas d'erreur, redirection vers `/evenements/:id` | Tomefy | P1 | 30 | | ✔ |
+| J3-04 | Accueil : liste « Mes événements » en temps réel, abonnement dans `onIonViewWillEnter`, désabonnement dans `onIonViewWillLeave` | Tomefy | P1 | 30 | | ✔ |
 | J3-05 | Erreur « requires an index » : créer l'index via le lien, comprendre pourquoi | Tomefy | P1 | 10 | | |
 | J3-06 | Page `/evenements/:id` (vue créateur) : afficher titre, type, date, description | Tsimbina | P1 | 25 | | |
 | J3-07 | Section Partager : lien `<origin>/e/<id>`, bouton Copier (`navigator.clipboard`), bouton Partager (`@capacitor/share`) | Tsimbina | P1 | 30 | | |
@@ -343,7 +363,7 @@ une notion à retravailler.
 
 | Jour | Tomefy théo. | Tomefy réel | Tomefy écart | Tsimbina théo. | Tsimbina réel | Tsimbina écart |
 |---|---|---|---|---|---|---|
-| J1 | 125 | | | 150 | | |
+| J1 | 105 | | | 150 | | |
 | J2 | 100 | | | 115 | | |
 | J3 | 120 | | | 130 | | |
 | J4 | 125 | | | 150 | | |
@@ -352,7 +372,7 @@ une notion à retravailler.
 | J7 | 105 | | | 140 | | |
 | J8 | 150 | | | 140 | | |
 | J9 | 145 | | | 130 | | |
-| J10 | 230 | | | 205 | | |
+| J10 | 220 | | | 205 | | |
 | **Total** | **1365** | | | **1410** | | |
 
 ---

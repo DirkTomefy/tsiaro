@@ -1,0 +1,377 @@
+
+/* ============ Typographie ============ */
+h1, h2, h3, ion-title, .nb-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: var(--color-text);
+}
+
+/* Titre de page (h1) ; --hero : un seul grand titre d'accueil par écran */
+.nb-title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-3xl);
+}
+.nb-title--hero { font-size: var(--text-4xl); }
+
+.nb-subtitle {
+  margin: 0;
+  font-size: var(--text-2xl);
+}
+
+.nb-lead {
+  margin: 0;
+  max-width: 45ch;
+  font-size: var(--text-base);
+  line-height: 1.55;
+  color: var(--color-text);
+}
+
+.nb-muted {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+/* Surligneur sur un mot-clé (une fois par écran) */
+.nb-mark {
+  padding: 0 0.1em;
+  background: linear-gradient(transparent 55%, var(--color-primary) 55%);
+}
+
+/* Étiquette pilule (eyebrow, badge) */
+.nb-badge {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--color-background);
+  font-size: var(--text-xs);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.nb-badge--tilt { transform: rotate(-3deg); }
+.nb-badge--primary { background: var(--color-primary); }
+.nb-badge--accent { background: var(--color-accent); }
+
+/* ============ Mise en page ============ */
+.nb-container {
+  max-width: var(--content-max);
+  margin: 0 auto;
+}
+
+.nb-section { margin-top: var(--space-12); }
+.nb-section > .nb-subtitle { margin-bottom: var(--space-2); }
+.nb-section > .nb-muted { margin-bottom: var(--space-4); }
+
+.nb-stack { display: grid; gap: var(--space-4); }
+
+/* ============ Cartes & blocs ============ */
+.nb-card {
+  position: relative;
+  padding: var(--space-6);
+  border: var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--color-background);
+  box-shadow: var(--shadow-hard);
+}
+.nb-card--secondary { background: var(--color-secondary); }
+.nb-card--primary { background: var(--color-primary); }
+
+/* Bloc d'accroche avec formes décoratives */
+.nb-hero {
+  overflow: hidden;
+  padding: var(--space-8) var(--space-6);
+}
+.nb-hero > * { position: relative; z-index: 1; }
+.nb-hero .nb-badge { margin-bottom: var(--space-4); }
+.nb-hero .nb-lead { margin-bottom: var(--space-6); }
+
+/* Formes : cercle vert rogné + étoile rose à 4 branches + confettis */
+.nb-hero::before,
+.nb-hero::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+.nb-hero::before {
+  top: -48px;
+  right: -48px;
+  width: 140px;
+  height: 140px;
+  border: var(--border);
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+.nb-hero::after {
+  top: var(--space-6);
+  right: var(--space-6);
+  width: 32px;
+  height: 32px;
+  background: var(--color-accent);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  z-index: 1;
+}
+
+/* Confettis : petits points colorés en fond (bloc d'accueil, état de succès) */
+.nb-confetti {
+  background-image:
+    radial-gradient(circle, var(--color-accent) 0 4px, transparent 5px),
+    radial-gradient(circle, var(--color-sky) 0 3px, transparent 4px),
+    radial-gradient(circle, var(--color-primary) 0 4px, transparent 5px),
+    radial-gradient(circle, var(--color-text) 0 2px, transparent 3px);
+  background-size: 120px 110px, 90px 130px, 140px 95px, 70px 80px;
+  background-position: 10px 20px, 60px 70px, 100px 5px, 30px 50px;
+}
+
+.nb-list {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nb-card--link {
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+}
+@media (hover: hover) {
+  .nb-card--link:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--shadow-hard-lg);
+  }
+}
+.nb-card--link:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--color-border);
+}
+.nb-card--link:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.nb-event { padding: var(--space-4) var(--space-6); }
+.nb-event h3 {
+  margin: var(--space-3) 0 var(--space-2);
+  font-size: var(--text-xl);
+}
+
+.nb-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+.nb-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* État vide */
+.nb-empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-6);
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: var(--radius-lg);
+  text-align: center;
+}
+.nb-empty h3 {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xl);
+}
+.nb-empty .nb-muted { max-width: 32ch; }
+.nb-empty ion-button { margin-top: var(--space-2); }
+
+/* Icône dans une bulle colorée */
+.nb-icon-bubble {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: var(--border);
+  border-radius: 50%;
+  background: var(--color-accent);
+  box-shadow: var(--shadow-hard-sm);
+  font-size: 28px;
+}
+
+/* ============ Formulaires ============ */
+.nb-form { display: grid; gap: var(--space-4); margin-top: var(--space-8); }
+
+.nb-field {
+  padding: var(--space-2) var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+  transition: box-shadow var(--duration) var(--ease);
+}
+.nb-field:focus-within {
+  box-shadow: var(--shadow-hard);
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+.nb-field:has(.ion-invalid.ion-touched) { border-color: var(--color-danger); }
+
+.nb-field ion-input,
+.nb-field ion-textarea,
+.nb-field ion-select {
+  --padding-start: 0;
+  --padding-end: 0;
+  --border-width: 0;
+  --highlight-color-focused: var(--color-text);
+  --highlight-color-valid: var(--color-text);
+  --highlight-color-invalid: var(--color-danger);
+  --placeholder-color: var(--color-muted);
+  --placeholder-opacity: 1;
+  font-size: var(--text-base);
+}
+.nb-field .label-text-wrapper,
+.nb-field .label-text {
+  font-weight: 700;
+  color: var(--color-text);
+}
+.nb-field .error-text { font-weight: 600; }
+
+.nb-actions { margin-top: var(--space-8); }
+.nb-actions .nb-muted { margin-top: var(--space-4); text-align: center; }
+
+/* ============ Ionic : barre du haut ============ */
+ion-header.header-md,
+ion-header.header-ios { box-shadow: none; }
+ion-header ion-toolbar {
+  --border-width: 0 0 var(--border-width) 0;
+  --border-style: solid;
+  --border-color: var(--color-border);
+  --min-height: 60px;
+}
+ion-title { font-size: var(--text-lg); }
+ion-back-button { --color: var(--color-text); }
+
+/* ============ Ionic : boutons ============ */
+ion-button {
+  font-family: var(--font-body);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+  transition: transform var(--duration) var(--ease);
+}
+
+ion-button.button-solid,
+ion-button.button-outline {
+  --border-radius: var(--radius-pill);
+  --border-width: var(--border-width);
+  --border-style: solid;
+  --border-color: var(--color-border);
+  --box-shadow: var(--shadow-hard);
+  --padding-start: var(--space-6);
+  --padding-end: var(--space-6);
+  --background-hover-opacity: 0;
+  --background-activated-opacity: 0;
+  --ripple-color: transparent;
+  height: 48px;
+  font-size: var(--text-base);
+}
+ion-button.button-outline {
+  --background: var(--color-background);
+  --color: var(--color-text);
+}
+ion-button.button-small {
+  --padding-start: var(--space-4);
+  --padding-end: var(--space-4);
+  --box-shadow: var(--shadow-hard-sm);
+  height: 36px;
+  font-size: var(--text-sm);
+}
+
+@media (hover: hover) {
+  ion-button.button-solid:hover,
+  ion-button.button-outline:hover {
+    transform: translate(-1px, -1px);
+    --box-shadow: var(--shadow-hard-lg);
+  }
+}
+ion-button.button-solid:active,
+ion-button.button-outline:active {
+  transform: translate(3px, 3px);
+  --box-shadow: 0 0 0 var(--color-border);
+}
+ion-button.ion-focused {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+  border-radius: var(--radius-pill);
+}
+ion-button.button-disabled {
+  --background: var(--color-surface);
+  --color: var(--color-muted);
+  --box-shadow: none;
+  opacity: 1;
+}
+
+/* Bouton texte (barre du haut) */
+ion-button.button-clear { --color: var(--color-text); }
+
+/* ============ Ionic : barre d'onglets ============ */
+ion-tab-bar {
+  --border: var(--border);
+  height: 68px;
+}
+ion-tab-button {
+  --color: var(--color-muted);
+  --color-selected: var(--color-text);
+  --ripple-color: transparent;
+  font-weight: 600;
+}
+ion-tab-button ion-icon {
+  box-sizing: content-box;
+  padding: 2px var(--space-4);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-pill);
+  transition: background-color var(--duration) var(--ease);
+}
+ion-tab-button.tab-selected ion-icon {
+  border-color: var(--color-border);
+  background: var(--color-primary);
+}
+ion-tab-button.tab-selected ion-label { font-weight: 800; }
+
+/* ============ Ionic : chargement et toasts ============ */
+ion-loading .loading-wrapper {
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+  box-shadow: var(--shadow-hard);
+  color: var(--color-text);
+  font-weight: 600;
+}
+ion-loading { --spinner-color: var(--color-text); }
+
+ion-toast {
+  --border-radius: var(--radius-md);
+  --border-width: var(--border-width);
+  --border-style: solid;
+  --border-color: var(--color-border);
+  --box-shadow: var(--shadow-hard);
+  font-weight: 600;
+}
+
+/* ============ Accessibilité ============ */
+@media (prefers-reduced-motion: reduce) {
+  ion-button,
+  ion-tab-button ion-icon,
+  .nb-card--link,
+  .nb-field { transition: none; }
+}
