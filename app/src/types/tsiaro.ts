@@ -33,8 +33,16 @@ export interface Photo {
   creeLe: Timestamp;
 }
 
-export interface NouvelleCommande {
-  titre: string;
+export interface NouvelleEvenement {
+  titre: string ;
+  description: string ;
+  lieu: string ;
+  nomUser : string ;
+  date: string;
   type: TypeEvenement;
-  description: string;
+}
+
+export interface ErreurFormulaire {
+  value: Partial<Record<keyof NouvelleEvenement, string>>;
+  url?: string;
 }
