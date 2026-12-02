@@ -21,13 +21,13 @@ const routes: RouteRecordRaw[] = [
         name: 'evenement-nouveau',
         component: () => import('@/views/evenements/EvenementNouveauPage.vue'),
       },
+      {
+        path: 'evenements/:id',
+        name: 'evenement-detail',
+        component: () => import('@/views/evenements/EvenementDetailPage.vue'),
+        props: true,
+      },
     ],
-  },
-  {
-    path: '/evenements/:id',
-    name: 'evenement-detail',
-    component: () => import('@/views/evenements/EvenementDetailPage.vue'),
-    props: true,
   },
   {
     path: '/e/:id/photos',

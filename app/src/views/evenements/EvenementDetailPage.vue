@@ -1,11 +1,17 @@
 <template>
   <ion-page>
     <ion-header>
-      <ion-toolbar>
+      <ion-toolbar class="detail__toolbar">
         <ion-buttons slot="start">
           <ion-back-button default-href="/accueil" text="" />
         </ion-buttons>
-        <ion-title>Événement</ion-title>
+        <ion-title>Détails de l'événement</ion-title>
+        <!-- Accès direct aux photos, toujours visible : le header reste fixe au scroll -->
+        <ion-buttons v-if="evenement" slot="end">
+          <ion-button class="detail__photos" fill="solid" aria-label="Voir les photos" @click="voirPhotos">
+            <ion-icon slot="icon-only" :icon="imagesOutline" />
+          </ion-button>
+        </ion-buttons>
       </ion-toolbar>
     </ion-header>
 
@@ -23,8 +29,7 @@
         </div>
 
         <template v-else>
-          <!-- En-tête : fond blanc pour garder un bon contraste -->
-          <section class="nb-card nb-hero">
+          <section class="nb-card nb-hero detail__entete">
             <div class="detail__badges">
               <span class="nb-badge nb-badge--accent">{{ libelleType(evenement.type) }}</span>
               <span class="nb-badge nb-badge--primary">{{ compteARebours(evenement.date) }}</span>
@@ -36,32 +41,24 @@
             </p>
           </section>
 
-          <!-- Infos clés : une carte par info, icône en bulle -->
-          <section class="detail__infos">
-            <div class="nb-card detail__info">
-              <div class="nb-icon-bubble detail__bulle detail__bulle--jaune" aria-hidden="true">
-                <ion-icon :icon="calendarOutline" />
-              </div>
-              <div>
-                <p class="detail__label">Date</p>
-                <p class="detail__valeur">{{ formaterDate(evenement.date) }}</p>
-              </div>
+          <dl class="detail__infos">
+            <div class="detail__info detail__info--date">
+              <dt class="detail__label">
+                <ion-icon :icon="calendarOutline" aria-hidden="true" /> Date
+              </dt>
+              <dd class="detail__valeur">{{ formaterDate(evenement.date) }}</dd>
             </div>
-
-            <div class="nb-card detail__info">
-              <div class="nb-icon-bubble detail__bulle detail__bulle--ciel" aria-hidden="true">
-                <ion-icon :icon="locationOutline" />
-              </div>
-              <div>
-                <p class="detail__label">Lieu</p>
-                <p class="detail__valeur">{{ evenement.lieu || 'Non précisé' }}</p>
-              </div>
+            <div class="detail__info detail__info--lieu">
+              <dt class="detail__label">
+                <ion-icon :icon="locationOutline" aria-hidden="true" /> Lieu
+              </dt>
+              <dd class="detail__valeur">{{ evenement.lieu || 'Non précisé' }}</dd>
             </div>
-          </section>
+          </dl>
 
           <section class="nb-section">
             <h2 class="nb-subtitle">À propos</h2>
-            <div class="nb-card detail__description">
+            <div class="detail__description">
               <p v-if="evenement.description">{{ evenement.description }}</p>
               <p v-else class="nb-muted">Aucune description pour cet événement.</p>
             </div>
@@ -121,73 +118,4 @@ function compteARebours(date: Timestamp): string {
 }
 </script>
 
-<style scoped>
-.detail__badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-bottom: var(--space-4);
-}
-
-/* Le titre ne passe pas sous le cercle décoratif de .nb-hero */
-.nb-hero .nb-title { padding-right: 72px; }
-
-.detail__orga {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  color: var(--color-text);
-}
-.detail__orga ion-icon { font-size: 22px; }
-
-.detail__infos {
-  display: grid;
-  gap: var(--space-4);
-  margin-top: var(--space-6);
-}
-@media (min-width: 520px) {
-  .detail__infos { grid-template-columns: 1fr 1fr; }
-}
-
-.detail__info {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4);
-}
-
-.detail__bulle {
-  flex-shrink: 0;
-  width: 48px;
-  height: 48px;
-  font-size: 22px;
-}
-.detail__bulle--jaune { background: var(--color-secondary); }
-.detail__bulle--ciel { background: var(--color-sky); }
-
-.detail__label {
-  margin: 0;
-  font-size: var(--text-xs);
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-muted);
-}
-.detail__valeur {
-  margin: var(--space-1) 0 0;
-  font-weight: 700;
-  color: var(--color-text);
-}
-.detail__valeur::first-letter { text-transform: uppercase; }
-
-.nb-section > .nb-subtitle { margin-bottom: var(--space-4); }
-
-.detail__description p {
-  margin: 0;
-  line-height: 1.6;
-  white-space: pre-line;
-  color: var(--color-text);
-}
-.detail__description p.nb-muted { color: var(--color-muted); }
-</style>
+<style scoped src="@/theme/views/evenements/EvenementDetailPage.css"></style>

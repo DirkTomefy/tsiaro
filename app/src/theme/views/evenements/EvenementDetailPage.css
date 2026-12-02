@@ -1,0 +1,97 @@
+/* Barre du haut : marge droite = padding du contenu (ion-padding, 16px) pour aligner le bouton */
+.detail__toolbar { --padding-end: var(--space-4); }
+
+/* Bouton photos : rond, taille fixe, ombre plus petite pour rester dans la barre */
+.detail__photos {
+  --border-radius: 50%;
+  --padding-start: 0;
+  --padding-end: 0;
+  --box-shadow: var(--shadow-hard-sm);
+  width: 40px;
+  height: 40px;
+  margin: 0;
+}
+.detail__photos ion-icon { font-size: 20px; }
+
+.detail__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+/* Le titre ne passe pas sous le cercle décoratif de .nb-hero */
+.nb-hero .nb-title { padding-right: 72px; }
+
+.detail__orga {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--color-text);
+}
+.detail__orga ion-icon { font-size: 22px; }
+
+/* En-tête informatif : pas d'ombre dure, réservée aux éléments cliquables */
+.detail__entete { box-shadow: none; }
+
+.detail__infos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: var(--space-6) 0 0;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden; /* les fonds colorés suivent l'arrondi */
+}
+
+.detail__info {
+  min-width: 0;
+  padding: var(--space-4);
+}
+.detail__info + .detail__info { border-left: var(--border-width) solid var(--color-border); }
+
+/* Une couleur par information, pour les repérer d'un coup d'œil */
+.detail__info--date { background: var(--color-secondary); }
+.detail__info--lieu { background: var(--color-sky); }
+
+.detail__label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+.detail__label ion-icon {
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--color-background);
+  font-size: 14px;
+}
+
+.detail__valeur {
+  margin: var(--space-2) 0 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+}
+.detail__valeur::first-letter { text-transform: uppercase; }
+
+.nb-section > .nb-subtitle { margin-bottom: var(--space-4); }
+
+.detail__description {
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.detail__description p {
+  margin: 0;
+  line-height: 1.6;
+  white-space: pre-line;
+  color: var(--color-text);
+}
+.detail__description p.nb-muted { color: var(--color-muted); }
