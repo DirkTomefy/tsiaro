@@ -21,6 +21,10 @@
             placeholder="Ex. Anniversaire, conférence..." required />
         </ion-item>
         <ion-item>
+          <ion-input v-model="form.nomUser" label="Nom" label-placement="stacked"
+            placeholder="Ex. Rakoto" required />
+        </ion-item>
+        <ion-item>
           <ion-textarea v-model="form.description" label="Description" label-placement="stacked"
             placeholder="Présentez votre événement..." :rows="4" />
         </ion-item>
@@ -30,6 +34,13 @@
         </ion-item>
         <ion-item>
           <ion-input v-model="form.date" type="date" label="Date" label-placement="stacked" />
+        </ion-item>
+        <ion-item>
+          <ion-select v-model="form.type" label="Type" label-placement="stacked">
+            <ion-select-option v-for="type in TYPEEVENEMENTS" :value="type.value">
+              {{ type.label }}
+            </ion-select-option>
+          </ion-select>
         </ion-item>
       </ion-list>
 
@@ -46,6 +57,7 @@
 <script setup lang="ts">
 import { reactive } from 'vue';
 import { useRouter } from 'vue-router';
+import { TYPEEVENEMENTS, type TypeEvenement } from '@/types/tsiaro';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton,
   IonContent, IonList, IonItem, IonInput, IonTextarea, IonButton, IonText,
@@ -57,7 +69,9 @@ const form = reactive({
   titre: '',
   description: '',
   lieu: '',
+  nomUser : '',
   date: '',
+  type: TYPEEVENEMENTS[0].value as TypeEvenement,
 });
 
 function submit() {

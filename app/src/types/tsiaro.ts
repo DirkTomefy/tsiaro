@@ -1,6 +1,14 @@
 import { Timestamp } from "firebase/firestore";
 
-export type TypeEvenement = "anniversaire" | "mariage" | "bapteme" | "soiree" | "autre";
+export const TYPEEVENEMENTS = [ 
+    {value : 'anniversaire', label : 'Anniversaire'},
+    {value : 'mariage', label : 'Mariage'},
+    {value : 'bapteme', label : 'Baptême'},
+    {value : 'soiree', label : 'Soirée'},
+    {value : 'autre', label : 'Autre'},
+] as const ;
+
+export type TypeEvenement = (typeof TYPEEVENEMENTS)[number]['value'];
 
 export interface Evenement {
   titre: string;
@@ -23,4 +31,10 @@ export interface Photo {
   auteurNom: string;
   image: string; // data URL JPEG base64
   creeLe: Timestamp;
+}
+
+export interface NouvelleCommande {
+  titre: string;
+  type: TypeEvenement;
+  description: string;
 }
