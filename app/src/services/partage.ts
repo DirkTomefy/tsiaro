@@ -1,4 +1,5 @@
 import { Share } from '@capacitor/share';
+import QRCode from 'qrcode';
 
 export function lienEvenement(id: string): string {
   return `${window.location.origin}/e/${id}`;
@@ -24,4 +25,14 @@ export async function partagerLien(titre: string, texte: string, url: string): P
     if (erreur instanceof Error && /cancel/i.test(erreur.message)) return false;
     throw erreur;
   }
+}
+
+/** Génère le QR code d'un texte (ici le lien) en image PNG data URL, pour une <img>. */
+export async function genererQrCode(texte: string): Promise<string> {
+  return QRCode.toDataURL(texte, {
+    width: 512, // net même sur écran haute densité, réduit en CSS
+    margin: 2, // zone blanche autour : nécessaire pour que les appareils photo lisent le code
+    errorCorrectionLevel: 'M',
+    color: { dark: '#141b4d', light: '#ffffff' }, // marine du thème sur blanc : contraste fort
+  });
 }

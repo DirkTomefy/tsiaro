@@ -36,15 +36,41 @@
           <p v-if="chargement" class="nb-muted">Chargement...</p>
 
           <ul v-else-if="evenements.length" class="nb-list">
-            <li v-for="evt in evenements" :key="evt.id">
-              <button type="button" class="nb-card nb-card--link nb-event" @click="ouvrir(evt.id)">
-                <span class="nb-badge nb-badge--accent">{{ libelleType(evt.type) }}</span>
-                <h3>{{ evt.titre }}</h3>
-                <p class="nb-meta">
-                  <span><ion-icon :icon="calendarOutline" aria-hidden="true" /> {{ formaterDate(evt.date) }}</span>
-                  <span v-if="evt.lieu"><ion-icon :icon="locationOutline" aria-hidden="true" /> {{ evt.lieu }}</span>
-                </p>
+            <!-- Carte = zone « ouvrir » + pied avec l'action Partager (2 boutons frères, jamais imbriqués) -->
+            <li v-for="evt in evenements" :key="evt.id" class="nb-card accueil__carte">
+              <button type="button" class="accueil__ouvrir" @click="ouvrir(evt.id)">
+                <!-- Pavé date façon calendrier : la date prévue se lit au premier coup d'œil -->
+                <time class="accueil__date" :datetime="evt.date.toDate().toISOString()">
+                  <span class="accueil__date-petit">{{ jourSemaine(evt.date) }}</span>
+                  <span class="accueil__date-jour">{{ evt.date.toDate().getDate() }}</span>
+                  <span class="accueil__date-petit">{{ mois(evt.date) }}</span>
+                </time>
+                <!-- Infos empilées (une par ligne) : rendu identique quelle que soit la longueur -->
+                <span class="accueil__infos">
+                  <h3 class="accueil__titre">{{ evt.titre }}</h3>
+                  <span class="accueil__ligne">
+                    <ion-icon :icon="timeOutline" aria-hidden="true" />
+                    {{ compteARebours(evt.date.toDate()) }}
+                  </span>
+                  <span v-if="evt.lieu" class="accueil__ligne">
+                    <ion-icon :icon="locationOutline" aria-hidden="true" />
+                    <span class="accueil__texte-coupe">{{ evt.lieu }}</span>
+                  </span>
+                </span>
+                <ion-icon class="accueil__chevron" :icon="chevronForwardOutline" aria-hidden="true" />
               </button>
+              <div class="accueil__pied">
+                <span class="nb-badge nb-badge--accent">{{ libelleType(evt.type) }}</span>
+                <ion-button
+                  fill="outline"
+                  size="small"
+                  :aria-label="`Copier le lien de ${evt.titre}`"
+                  @click="copierLien(evt.id)"
+                >
+                  <ion-icon slot="start" :icon="shareSocialOutline" />
+                  Partager
+                </ion-button>
+              </div>
             </li>
           </ul>
 
@@ -63,37 +89,25 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton,
-  IonIcon, IonContent, onIonViewWillEnter, onIonViewWillLeave,
+  IonIcon, IonContent,
 } from '@ionic/vue';
-import { addOutline, arrowForwardOutline, calendarOutline, locationOutline } from 'ionicons/icons';
-import type { Timestamp, Unsubscribe } from 'firebase/firestore';
-import { auth } from '@/services/firebase';
-import { ecouterMesEvenements } from '@/services/evenements';
-import { TYPEEVENEMENTS, type Evenement, type TypeEvenement } from '@/types/tsiaro';
+import {
+  addOutline, arrowForwardOutline, calendarOutline, chevronForwardOutline, locationOutline,
+  shareSocialOutline, timeOutline,
+} from 'ionicons/icons';
+import type { Timestamp } from 'firebase/firestore';
+import { useMesEvenements } from '@/composables/useMesEvenements';
+import { useCopieLien } from '@/composables/usePartage';
+import { TYPEEVENEMENTS, type TypeEvenement } from '@/types/tsiaro';
+import { compteARebours } from '@/utils/date';
 
 const router = useRouter();
 
-const evenements = ref<Evenement[]>([]);
-const chargement = ref(true);
-let desabonner: Unsubscribe | null = null;
-
-onIonViewWillEnter(() => {
-  const uid = auth.currentUser?.uid;
-  if (!uid || desabonner) return;
-  desabonner = ecouterMesEvenements(uid, (liste) => {
-    evenements.value = [...liste].sort((a, b) => a.date.toMillis() - b.date.toMillis());
-    chargement.value = false;
-  });
-});
-
-onIonViewWillLeave(() => {
-  desabonner?.();
-  desabonner = null;
-});
+const { evenements, chargement } = useMesEvenements();
+const { copierLien } = useCopieLien();
 
 function goToCreate() {
   router.push({ name: 'evenement-nouveau' });
@@ -107,12 +121,13 @@ function libelleType(type: TypeEvenement): string {
   return TYPEEVENEMENTS.find((t) => t.value === type)?.label ?? type;
 }
 
-function formaterDate(date: Timestamp): string {
-  return date.toDate().toLocaleDateString('fr-FR', { dateStyle: 'medium' });
+function jourSemaine(date: Timestamp): string {
+  return date.toDate().toLocaleDateString('fr-FR', { weekday: 'short' }).replace('.', '');
+}
+
+function mois(date: Timestamp): string {
+  return date.toDate().toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '');
 }
 </script>
 
-<style scoped>
-.brand { display: inline-flex; align-items: center; gap: 10px; }
-.brand__logo { width: 34px; height: 34px; display: block; }
-</style>
+<style scoped src="@/theme/views/AccueilPage.css"></style>

@@ -1,0 +1,107 @@
+.brand { display: inline-flex; align-items: center; gap: 10px; }
+.brand__logo { width: 34px; height: 34px; display: block; }
+
+/* Carte d'événement : le cadre porte l'ombre dure (cliquable), le contenu se partage
+   entre la zone « ouvrir » et le pied (type + Partager). */
+.accueil__carte {
+  overflow: hidden;
+  padding: 0;
+  transition: transform var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+}
+@media (hover: hover) {
+  .accueil__carte:has(.accueil__ouvrir:hover) {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--shadow-hard-lg);
+  }
+}
+.accueil__carte:has(.accueil__ouvrir:active) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--color-border);
+}
+
+/* Zone cliquable : [pavé date] [infos] [›] sur une ligne, quelle que soit la largeur */
+.accueil__ouvrir {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-4);
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.accueil__ouvrir:focus-visible { outline: var(--focus-ring); outline-offset: -4px; }
+
+/* Pavé date : jaune soleil, gros chiffre du jour. Information, donc pas d'ombre dure */
+.accueil__date {
+  display: grid;
+  justify-items: center;
+  flex-shrink: 0;
+  width: 60px;
+  padding: var(--space-2) 0;
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-secondary);
+  line-height: 1;
+  color: var(--color-text);
+}
+.accueil__date-petit {
+  font-size: 0.6875rem; /* 11px */
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.accueil__date-jour {
+  margin: 2px 0;
+  font-family: var(--font-display);
+  font-size: 1.75rem; /* 28px */
+  font-weight: 700;
+}
+
+/* Infos : titre (2 lignes max) puis une info par ligne, tailles fixes pour mobile */
+.accueil__infos {
+  display: grid;
+  gap: var(--space-1);
+  flex: 1;
+  min-width: 0;
+}
+.accueil__titre {
+  display: -webkit-box;
+  margin: 0 0 2px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--text-lg);
+  line-height: 1.25;
+}
+.accueil__ligne {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+.accueil__ligne ion-icon { flex-shrink: 0; font-size: 16px; }
+.accueil__texte-coupe { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.accueil__chevron { flex-shrink: 0; font-size: 20px; }
+
+/* Pied : type à gauche, Partager à droite, séparé par un trait pointillé */
+.accueil__pied {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border-top: var(--border-width) dashed var(--color-border);
+  background: var(--color-surface);
+}
+.accueil__pied ion-button { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .accueil__carte { transition: none; }
+}

@@ -12,3 +12,12 @@ export function joursAvant(date: Date): number {
   cible.setHours(0, 0, 0, 0);
   return Math.round((cible.getTime() - debut.getTime()) / 86_400_000);
 }
+
+/** Libellé court du temps restant : « Aujourd'hui », « Demain », « Dans N jours », « Terminé ». */
+export function compteARebours(date: Date): string {
+  const jours = joursAvant(date);
+  if (jours === 0) return "Aujourd'hui";
+  if (jours === 1) return 'Demain';
+  if (jours > 1) return `Dans ${jours} jours`;
+  return 'Terminé';
+}

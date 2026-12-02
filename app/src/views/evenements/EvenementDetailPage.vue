@@ -29,16 +29,18 @@
         </div>
 
         <template v-else>
+          <!-- Carte d'en-tête : tout ce qui décrit l'événement -->
           <section class="nb-card nb-hero detail__entete">
             <div class="detail__badges">
               <span class="nb-badge nb-badge--accent">{{ libelleType(evenement.type) }}</span>
-              <span class="nb-badge nb-badge--primary">{{ compteARebours(evenement.date) }}</span>
+              <span class="nb-badge nb-badge--primary">{{ compteARebours(evenement.date.toDate()) }}</span>
             </div>
             <h1 class="nb-title">{{ evenement.titre }}</h1>
             <p class="detail__orga">
               <ion-icon :icon="personCircleOutline" aria-hidden="true" />
               Organisé par <strong>{{ evenement.createurNom }}</strong>
             </p>
+            <p v-if="evenement.description" class="detail__description">{{ evenement.description }}</p>
           </section>
 
           <dl class="detail__infos">
@@ -56,30 +58,29 @@
             </div>
           </dl>
 
+          <!-- Inviter : QR code grand et centré (facile à scanner sur téléphone), actions dessous -->
           <section class="nb-section">
-            <h2 class="nb-subtitle">À propos</h2>
-            <div class="detail__description">
-              <p v-if="evenement.description">{{ evenement.description }}</p>
-              <p v-else class="nb-muted">Aucune description pour cet événement.</p>
-            </div>
-          </section>
-
-          <section class="nb-section">
-            <h2 class="nb-subtitle">Partager</h2>
-            <p class="nb-muted">Envoyez ce lien aux invités pour qu'ils rejoignent l'événement.</p>
-            <div class="detail__lien">
-              <ion-icon :icon="linkOutline" aria-hidden="true" />
-              <span>{{ lien }}</span>
-            </div>
+            <h2 class="nb-subtitle">Inviter</h2>
             <div class="detail__partage">
-              <ion-button fill="outline" @click="copier">
-                <ion-icon slot="start" :icon="copyOutline" />
-                Copier
-              </ion-button>
-              <ion-button v-if="peutPartager" @click="partager">
-                <ion-icon slot="start" :icon="shareSocialOutline" />
-                Partager
-              </ion-button>
+              <img
+                v-if="qrCode"
+                class="detail__qr"
+                :src="qrCode"
+                :alt="`QR code du lien ${lien}`"
+                width="260"
+                height="260"
+              />
+              <p class="nb-muted">Faites scanner le QR code ou envoyez le lien.</p>
+              <div class="detail__actions">
+                <ion-button fill="outline" @click="copier">
+                  <ion-icon slot="start" :icon="copyOutline" />
+                  Copier le lien
+                </ion-button>
+                <ion-button v-if="peutPartager" @click="partager">
+                  <ion-icon slot="start" :icon="shareSocialOutline" />
+                  Partager
+                </ion-button>
+              </div>
             </div>
           </section>
 
@@ -102,20 +103,20 @@ import {
   IonButton, IonIcon, IonContent,
 } from '@ionic/vue';
 import {
-  alertCircleOutline, calendarOutline, copyOutline, imagesOutline, linkOutline, locationOutline,
+  alertCircleOutline, calendarOutline, copyOutline, imagesOutline, locationOutline,
   personCircleOutline, shareSocialOutline,
 } from 'ionicons/icons';
 import type { Timestamp } from 'firebase/firestore';
 import { useEvenement } from '@/composables/useEvenement';
 import { usePartage } from '@/composables/usePartage';
 import { TYPEEVENEMENTS, type TypeEvenement } from '@/types/tsiaro';
-import { joursAvant } from '@/utils/date';
+import { compteARebours } from '@/utils/date';
 
 const props = defineProps<{ id: string }>();
 const router = useRouter();
 
 const { evenement, chargement } = useEvenement(props.id);
-const { lien, peutPartager, copier, partager } = usePartage(props.id, () => evenement.value?.titre ?? 'Événement');
+const { lien, qrCode, peutPartager, copier, partager } = usePartage(props.id, () => evenement.value?.titre ?? 'Événement');
 
 function voirPhotos() {
   router.push({ name: 'evenement-photos', params: { id: props.id } });
@@ -131,13 +132,6 @@ function formaterDate(date: Timestamp): string {
   });
 }
 
-function compteARebours(date: Timestamp): string {
-  const jours = joursAvant(date.toDate());
-  if (jours === 0) return "Aujourd'hui";
-  if (jours === 1) return 'Demain';
-  if (jours > 1) return `Dans ${jours} jours`;
-  return 'Terminé';
-}
 </script>
 
 <style scoped src="@/theme/views/evenements/EvenementDetailPage.css"></style>
