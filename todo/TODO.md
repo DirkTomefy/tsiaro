@@ -72,7 +72,7 @@ Docs : Firestore « Data model », Auth « Anonymous authentication ».
 | J1-01 | Créer le projet Ionic Vue TS (copie de la structure de `app-reference`), `npm run dev` fonctionne | Tomefy | P1 | 30 | | |
 | J1-02 | Alias `@/`, `.gitignore` (`node_modules`, `dist`, `.env`), premier commit | Tomefy | P1 | 15 | | |
 | J1-03 | Routes + pages vides : `/accueil`, `/evenements/nouveau`, `/evenements/:id`, `/e/:id`, `/e/:id/photos` | Tomefy | P1 | 30 | | |
-| J1-04 | Console Firebase : projet (plan **Spark**), ajouter une app **Web** | Tsimbina | P1 | 15 | | |
+| J1-04 | Console Firebase : projet (plan **Spark**), ajouter une app **Web** | Tsimbina | P1 | 15 | 1 | |
 | J1-05 | Activer **Firestore** (mode test) et **Authentication > Anonyme** | Tsimbina | P1 | 10 | | |
 | J1-06 | `npm install firebase`, `src/services/firebase.ts` exporte `app`, `db`, `auth` ; config dans `.env` (`VITE_FIREBASE_...`) | Tsimbina | P1 | 30 | | |
 | J1-07 | Exercice jetable : bouton qui écrit `test/ping` (`setDoc`) puis le relit (`getDoc`), vérifier dans la console, puis supprimer | Tous | P1 | 30 | | |

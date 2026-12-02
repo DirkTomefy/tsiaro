@@ -30,6 +30,8 @@ async function requete<T>(chemin: string, options: RequestInit = {}): Promise<T>
   return donnees as T;
 }
 
+
+
 // export default {
 //   getCategories() : Promise<Categorie[]> {
 //     return requete<Categorie[]>('/categories');
