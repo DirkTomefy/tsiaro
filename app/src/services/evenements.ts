@@ -8,7 +8,7 @@ import {
 } from "firebase/firestore/lite";
 import { auth, DB } from "@/services/firebase";
 import type { Evenement, NouvelleEvenement } from "@/types/tsiaro";
-
+import { onSnapshot, query, where, type Unsubscribe } from "firebase/firestore";
 const COLLECTION = "evenements";
 
 export type EvenementAvecId = Evenement & { id: string };
@@ -46,4 +46,24 @@ export async function getEvenement(id: string): Promise<EvenementAvecId | null> 
     return null;
   }
   return { id: snap.id, ...(snap.data() as Evenement) };
+}
+
+
+
+export function ecouterMesEvenements(
+  uid: string,
+  callback: (evenements: EvenementAvecId[]) => void
+): Unsubscribe {
+  const q = query(
+    collection(DB, COLLECTION),
+    where("createurUid", "==", uid)
+  );
+
+  return onSnapshot(q, (snapshot) => {
+    const evenements = snapshot.docs.map((d) => ({
+      id: d.id,
+      ...(d.data() as Evenement),
+    }));
+    callback(evenements);
+  });
 }
