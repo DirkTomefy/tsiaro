@@ -142,10 +142,10 @@ utilisez `onIonViewWillEnter` / `onIonViewWillLeave`.
 
 | ID | Tâche | Dev | Prio | Théo. | Réel | ✔ |
 |---|---|---|---|---|---|---|
-| J3-01 | `src/services/evenements.ts` : `creerEvenement(data)`, `getEvenement(id)` (les pages n'appellent jamais Firestore directement) | Tsimbina | P1 | 30 | | |
-| J3-02 | `ecouterMesEvenements(uid, callback)` qui retourne la fonction de désabonnement | Tsimbina | P1 | 25 | | |
-| J3-03 | Brancher le formulaire : `ion-loading`, `ion-toast` en cas d'erreur, redirection vers `/evenements/:id` | Tomefy | P1 | 30 | | |
-| J3-04 | Accueil : liste « Mes événements » en temps réel, abonnement dans `onIonViewWillEnter`, désabonnement dans `onIonViewWillLeave` | Tomefy | P1 | 30 | | |
+| J3-01 | `src/services/evenements.ts` : `creerEvenement(data)`, `getEvenement(id)` (les pages n'appellent jamais Firestore directement) | Tsimbina | P1 | 30 | | ✔ |
+| J3-02 | `ecouterMesEvenements(uid, callback)` qui retourne la fonction de désabonnement | Tsimbina | P1 | 25 | | ✔ |
+| J3-03 | Brancher le formulaire : `ion-loading`, `ion-toast` en cas d'erreur, redirection vers `/evenements/:id` | Tomefy | P1 | 30 | | ✔ |
+| J3-04 | Accueil : liste « Mes événements » en temps réel, abonnement dans `onIonViewWillEnter`, désabonnement dans `onIonViewWillLeave` | Tomefy | P1 | 30 | | ✔ |
 | J3-05 | Erreur « requires an index » : créer l'index via le lien, comprendre pourquoi | Tomefy | P1 | 10 | | |
 | J3-06 | Page `/evenements/:id` (vue créateur) : afficher titre, type, date, description | Tsimbina | P1 | 25 | | |
 | J3-07 | Section Partager : lien `<origin>/e/<id>`, bouton Copier (`navigator.clipboard`), bouton Partager (`@capacitor/share`) | Tsimbina | P1 | 30 | | |
