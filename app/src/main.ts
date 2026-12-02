@@ -1,7 +1,9 @@
+// main.ts
 import { createApp } from 'vue';
 import { IonicVue } from '@ionic/vue';
 import App from './App.vue';
 import router from './router';
+import { connexionAnonyme } from './services/auth';
 // import { restaurerPanier } from '@/composables/usePanier';
 // import { restaurerFavoris } from '@/composables/useFavoris';
 
@@ -23,9 +25,19 @@ import '@ionic/vue/css/palettes/dark.system.css';
 import './theme/variables.css';
 
 const app = createApp(App)
-  .use(IonicVue)   
-  .use(router);    
+  .use(IonicVue)
+  .use(router);
 
-Promise.all([router.isReady()/*, restaurerPanier(), restaurerFavoris()*/]).then(() => {
-  app.mount('#app');
+Promise.all([
+  router.isReady(),
+  connexionAnonyme(),
+  // restaurerPanier(),
+  // restaurerFavoris(),
+])
+  .then(([, user]) => {
+    console.log('uid :', user.uid);
+    app.mount('#app');
+  })
+  .catch((err) => {
+    console.error('Erreur au démarrage :', err);
 });
