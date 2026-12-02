@@ -113,9 +113,25 @@ Docs : Firestore « Data model », Auth « Anonymous authentication ».
 
 **Questions** :
 1. Pourquoi `serverTimestamp()` plutôt que `new Date()` pour `creeLe` ?
-2. Sans règles, que pourrait faire un invité malveillant avec l'ID d'un événement ?
-3. Dans les règles, quelle est la différence entre `resource.data` et `request.resource.data` ?
+- Car la création de l'evenement dépend du serveur et chaque appareil peuvent avoir leur propres dates .
 
+2. Sans règles, que pourrait faire un invité malveillant avec l'ID d'un événement ?
+- Il pourra changé les informations d'un événement d'une autre personne 
+
+3. Dans les règles, quelle est la différence entre `resource.data` et `request.resource.data` ?
+| Critère | `resource.data` | `request.resource.data` |
+|---|---|---|
+| Signification | Données actuelles du document | Nouvelles données demandées |
+| État | Ancien état (BEFORE) | Nouvel état (AFTER) |
+| `get` | Contient les données du document | Non pertinent |
+| `create` | Document inexistant | Contient les données à créer |
+| `update` | Contient les anciennes données | Contient les données après modification |
+| `delete` | Contient les données à supprimer | Document inexistant |
+| Utilisation | Vérifier les valeurs existantes | Vérifier les valeurs que le client veut enregistrer |
+
+**Autrement dit :**
+- `resource.data` = ce qui existe déjà dans Firestore.
+- `request.resource.data` = ce que le client veut enregistrer dans Firestore.
 ---
 
 ## Jour 3 — Fonctionnalité 1 (créer) et 2 (partager)
