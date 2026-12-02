@@ -42,3 +42,9 @@ export interface NouvelleEvenement {
   nomUser: string;
   date: string;
 }
+
+
+export interface ErreurFormulaire {
+  value: Partial<Record<keyof NouvelleEvenement, string>>;
+  url?: string;
+}
