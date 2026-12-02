@@ -72,21 +72,25 @@ Docs : Firestore « Data model », Auth « Anonymous authentication ».
 | J1-01 | Créer le projet Ionic Vue TS (copie de la structure de `app-reference`), `npm run dev` fonctionne | Tomefy | P1 | 20 | 10 | ✔ |
 | J1-02 | Alias `@/`, `.gitignore` (`node_modules`, `dist`, `.env`), premier commit | Tomefy | P1 | 15 | 5 | ✔ |
 | J1-03 | Routes + pages vides : `/accueil`, `/evenements/nouveau`, `/evenements/:id`, `/e/:id`, `/e/:id/photos` | Tomefy | P1 | 20 | 20 | ✔ |
-| J1-04 | Console Firebase : projet (plan **Spark**), ajouter une app **Web** | Tsimbina | P1 | 15 | | |
-| J1-05 | Activer **Firestore** (mode test) et **Authentication > Anonyme** | Tsimbina | P1 | 10 | | |
-| J1-06 | `npm install firebase`, `src/services/firebase.ts` exporte `app`, `db`, `auth` ; config dans `.env` (`VITE_FIREBASE_...`) | Tsimbina | P1 | 30 | | |
-| J1-07 | Exercice jetable : bouton qui écrit `test/ping` (`setDoc`) puis le relit (`getDoc`), vérifier dans la console, puis supprimer | Tous | P1 | 30 | | |
-| J1-08 | `src/services/auth.ts` : `connexionAnonyme()` (`signInAnonymously`) + `onAuthStateChanged` | Tsimbina | P1 | 30 | | |
+| J1-04 | Console Firebase : projet (plan **Spark**), ajouter une app **Web** | Tsimbina | P1 | 15 | | ✔ |
+| J1-05 | Activer **Firestore** (mode test) et **Authentication > Anonyme** | Tsimbina | P1 | 10 | | ✔ |
+| J1-06 | `npm install firebase`, `src/services/firebase.ts` exporte `app`, `db`, `auth` ; config dans `.env` (`VITE_FIREBASE_...`) | Tsimbina | P1 | 30 | | ✔ |
+| J1-07 | Exercice jetable : bouton qui écrit `test/ping` (`setDoc`) puis le relit (`getDoc`), vérifier dans la console, puis supprimer | Tous | P1 | 30 | | ✔ |
+| J1-08 | `src/services/auth.ts` : `connexionAnonyme()` (`signInAnonymously`) + `onAuthStateChanged` | Tsimbina | P1 | 30 | | ✔ |
 | J1-09 | Appeler la connexion dans `main.ts` **avant** `app.mount` (comme `restaurerPanier()`), afficher l'`uid` | Tsimbina | P1 | 15 | | |
-| J1-10 | Questions du jour dans `REPONSES.md` | Tous | P1 | 20 | | |
+| J1-10 | Questions du jour dans `REPONSES.md` | Tous | P1 | 20 | | ✔ |
 
 **Fini quand** : l'app se connecte en anonyme, l'`uid` s'affiche dans la console, et recharger donne **le même** `uid`.
 
 **Questions** :
 1. Pourquoi l'`uid` anonyme reste le même après rechargement ? Que se passe-t-il si on vide les données du navigateur ?
-2. Quelle est la différence entre `setDoc` et `addDoc` ?
-3. Pourquoi peut-on publier la config Firebase dans le code client sans danger, à condition d'avoir des règles ?
+- Car elle est stocké dans le LocalStorage. Lorsque les données du navigateur sont vidées , firestore recrée un autre utilisateur
 
+2. Quelle est la différence entre `setDoc` et `addDoc` ?
+- `setDoc` agit comme un update et `addDoc` comme un insert
+
+3. Pourquoi peut-on publier la config Firebase dans le code client sans danger, à condition d'avoir des règles ?
+- La sécurité réelle des données repose entièrement sur les règles de sécurité côté serveur et sur l'authentification des utilisateurs
 ---
 
 ## Jour 2 — Types, règles de sécurité, formulaire de création
