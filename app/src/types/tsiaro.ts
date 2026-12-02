@@ -15,6 +15,7 @@ export interface Evenement {
   type: TypeEvenement;
   date: Timestamp;
   description: string;
+  lieu: string;
   createurUid: string;
   createurNom: string;
   creeLe: Timestamp;
@@ -34,13 +35,14 @@ export interface Photo {
 }
 
 export interface NouvelleEvenement {
-  titre: string ;
-  description: string ;
-  lieu: string ;
-  nomUser : string ;
-  date: string;
+  titre: string;
   type: TypeEvenement;
+  description: string;
+  lieu: string;
+  nomUser: string;
+  date: string;
 }
+
 
 export interface ErreurFormulaire {
   value: Partial<Record<keyof NouvelleEvenement, string>>;

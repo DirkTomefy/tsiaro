@@ -1,4 +1,4 @@
-import { app } from "./firebase";
+import { app,DB } from "./firebase";
 import {
   getFirestore,
   collection,
@@ -10,11 +10,10 @@ import {
   deleteDoc,
 } from "firebase/firestore";
 
-export const db = getFirestore(app);
 
 
 export async function ajouterUtilisateur() {
-  const ref = await addDoc(collection(db, "evenements"), {
+  const ref = await addDoc(collection(DB, "evenements"), {
     titre: "Alice",
     type: 25,
   });
