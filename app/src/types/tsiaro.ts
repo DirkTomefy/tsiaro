@@ -24,3 +24,9 @@ export interface Photo {
   image: string; // data URL JPEG base64
   creeLe: Timestamp;
 }
+
+export interface NouvelleCommande {
+  titre: string;
+  type: TypeEvenement;
+  description: string;
+}
