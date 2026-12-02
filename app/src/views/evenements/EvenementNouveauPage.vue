@@ -22,7 +22,7 @@
               :class="{ 'ion-invalid ion-touched': errors.value.titre }" :error-text="errors.value.titre" />
           </div>
           <div class="nb-field">
-            <ion-input v-model="form.nomUser" label="Nom" label-placement="stacked"
+            <ion-input v-model="form.nomUser" label="Votre nom" label-placement="stacked"
               placeholder="Ex. Rakoto"
               :class="{ 'ion-invalid ion-touched': errors.value.nomUser }" :error-text="errors.value.nomUser" />
           </div>
@@ -68,22 +68,27 @@ import { aujourdhui } from "@/utils/date";
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton,
   IonContent, IonInput, IonTextarea, IonSelect, IonSelectOption,
-  IonButton, IonIcon,
+  IonButton, IonIcon, loadingController, toastController,
 } from '@ionic/vue';
+import { creerEvenement } from '@/services/evenements';
 import { arrowForwardOutline } from 'ionicons/icons';
 
 
 const router = useRouter();
 const route = useRoute();
 
-const form = reactive<NouvelleEvenement>({
-  titre: '',
-  description: '',
-  lieu: '',
-  nomUser: '',
-  date: '',
-  type: TYPEEVENEMENTS[0].value,
-});
+function formulaireVide(): NouvelleEvenement {
+  return {
+    titre: '',
+    description: '',
+    lieu: '',
+    nomUser: '',
+    date: '',
+    type: TYPEEVENEMENTS[0].value,
+  };
+}
+
+const form = reactive<NouvelleEvenement>(formulaireVide());
 
 
 
@@ -110,11 +115,38 @@ watch(form, () => {
   if (tentativeFaite.value) errors.value = validate(form);
 });
 
-function submit() {
+async function afficherErreur(message: string) {
+  const toast = await toastController.create({
+    message,
+    duration: 4000,
+    color: 'danger',
+    position: 'bottom',
+  });
+  await toast.present();
+}
+
+async function submit() {
   tentativeFaite.value = true;
   errors.value = validate(form);
   if (Object.keys(errors.value.value).length > 0) return;
 
-  router.push('/accueil');
+  const loading = await loadingController.create({ message: "Création de l'événement..." });
+  await loading.present();
+
+  let id: string;
+  try {
+    id = await creerEvenement({ ...form });
+  } catch (e) {
+    console.error(e);
+    await loading.dismiss();
+    await afficherErreur("Impossible de créer l'événement. Vérifiez votre connexion et réessayez.");
+    return;
+  }
+
+  await loading.dismiss();
+  Object.assign(form, formulaireVide());
+  tentativeFaite.value = false;
+  errors.value = { value: {} };
+  router.push({ name: 'evenement-detail', params: { id } });
 }
 </script>

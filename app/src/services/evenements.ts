@@ -3,20 +3,19 @@ import {
   collection,
   doc,
   getDoc,
+  onSnapshot,
+  query,
   serverTimestamp,
   Timestamp,
-} from "firebase/firestore/lite";
+  where,
+  type Unsubscribe,
+} from "firebase/firestore";
 import { auth, DB } from "@/services/firebase";
 import type { Evenement, NouvelleEvenement } from "@/types/tsiaro";
-import { onSnapshot, query, where, type Unsubscribe } from "firebase/firestore";
 const COLLECTION = "evenements";
 
 export type EvenementAvecId = Evenement & { id: string };
 
-/**
- * Crée un événement pour l'utilisateur connecté.
- * Retourne l'id du document créé.
- */
 export async function creerEvenement(data: NouvelleEvenement): Promise<string> {
   const user = auth.currentUser;
   if (!user) {
@@ -30,16 +29,14 @@ export async function creerEvenement(data: NouvelleEvenement): Promise<string> {
     lieu: data.lieu.trim(),
     createurNom: data.nomUser.trim(),
     date: Timestamp.fromDate(new Date(`${data.date}T00:00:00`)),
-    createurUid: user.uid, // obligatoire pour la règle de création
+    createurUid: user.uid, 
     creeLe: serverTimestamp(),
   });
 
   return ref.id;
 }
 
-/**
- * Lit un événement par son id. Retourne null s'il n'existe pas.
- */
+
 export async function getEvenement(id: string): Promise<EvenementAvecId | null> {
   const snap = await getDoc(doc(DB, COLLECTION, id));
   if (!snap.exists()) {
