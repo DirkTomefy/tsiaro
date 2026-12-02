@@ -65,6 +65,25 @@
           </section>
 
           <section class="nb-section">
+            <h2 class="nb-subtitle">Partager</h2>
+            <p class="nb-muted">Envoyez ce lien aux invités pour qu'ils rejoignent l'événement.</p>
+            <div class="detail__lien">
+              <ion-icon :icon="linkOutline" aria-hidden="true" />
+              <span>{{ lien }}</span>
+            </div>
+            <div class="detail__partage">
+              <ion-button fill="outline" @click="copier">
+                <ion-icon slot="start" :icon="copyOutline" />
+                Copier
+              </ion-button>
+              <ion-button v-if="peutPartager" @click="partager">
+                <ion-icon slot="start" :icon="shareSocialOutline" />
+                Partager
+              </ion-button>
+            </div>
+          </section>
+
+          <section class="nb-section">
             <ion-button expand="block" @click="voirPhotos">
               <ion-icon slot="start" :icon="imagesOutline" />
               Voir les photos
@@ -83,10 +102,12 @@ import {
   IonButton, IonIcon, IonContent,
 } from '@ionic/vue';
 import {
-  alertCircleOutline, calendarOutline, imagesOutline, locationOutline, personCircleOutline,
+  alertCircleOutline, calendarOutline, copyOutline, imagesOutline, linkOutline, locationOutline,
+  personCircleOutline, shareSocialOutline,
 } from 'ionicons/icons';
 import type { Timestamp } from 'firebase/firestore';
 import { useEvenement } from '@/composables/useEvenement';
+import { usePartage } from '@/composables/usePartage';
 import { TYPEEVENEMENTS, type TypeEvenement } from '@/types/tsiaro';
 import { joursAvant } from '@/utils/date';
 
@@ -94,6 +115,7 @@ const props = defineProps<{ id: string }>();
 const router = useRouter();
 
 const { evenement, chargement } = useEvenement(props.id);
+const { lien, peutPartager, copier, partager } = usePartage(props.id, () => evenement.value?.titre ?? 'Événement');
 
 function voirPhotos() {
   router.push({ name: 'evenement-photos', params: { id: props.id } });

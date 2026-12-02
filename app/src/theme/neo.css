@@ -359,14 +359,18 @@ ion-loading .loading-wrapper {
 }
 ion-loading { --spinner-color: var(--color-text); }
 
+/* Alertes (toasts) : pas de bordure ni d'ombre dure (réservées aux boutons cliquables).
+   Fond plein coloré selon le type pour qu'on voie tout de suite que c'est une alerte.
+   Classes posées par utils/alerte.ts. */
 ion-toast {
+  --border-width: 0;
   --border-radius: var(--radius-md);
-  --border-width: var(--border-width);
-  --border-style: solid;
-  --border-color: var(--color-border);
-  --box-shadow: var(--shadow-hard);
+  --box-shadow: 0 8px 24px rgba(20, 27, 77, 0.18);
   font-weight: 600;
 }
+ion-toast::part(icon) { font-size: 22px; }
+ion-toast.nb-alerte--succes { --background: var(--color-primary); --color: var(--color-text); }
+ion-toast.nb-alerte--erreur { --background: var(--color-danger); --color: #ffffff; }
 
 /* ============ Accessibilité ============ */
 @media (prefers-reduced-motion: reduce) {

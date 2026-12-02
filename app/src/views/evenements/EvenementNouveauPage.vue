@@ -68,8 +68,9 @@ import { aujourdhui } from "@/utils/date";
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton,
   IonContent, IonInput, IonTextarea, IonSelect, IonSelectOption,
-  IonButton, IonIcon, loadingController, toastController,
+  IonButton, IonIcon, loadingController,
 } from '@ionic/vue';
+import { afficherAlerte } from '@/utils/alerte';
 import { creerEvenement } from '@/services/evenements';
 import { arrowForwardOutline } from 'ionicons/icons';
 
@@ -116,13 +117,7 @@ watch(form, () => {
 });
 
 async function afficherErreur(message: string) {
-  const toast = await toastController.create({
-    message,
-    duration: 4000,
-    color: 'danger',
-    position: 'bottom',
-  });
-  await toast.present();
+  await afficherAlerte(message, 'erreur', 4000);
 }
 
 async function submit() {

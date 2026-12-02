@@ -147,8 +147,8 @@ utilisez `onIonViewWillEnter` / `onIonViewWillLeave`.
 | J3-03 | Brancher le formulaire : `ion-loading`, `ion-toast` en cas d'erreur, redirection vers `/evenements/:id` | Tomefy | P1 | 30 | | ✔ |
 | J3-04 | Accueil : liste « Mes événements » en temps réel, abonnement dans `onIonViewWillEnter`, désabonnement dans `onIonViewWillLeave` | Tomefy | P1 | 30 | | ✔ |
 | J3-05 | Erreur « requires an index » : créer l'index via le lien, comprendre pourquoi | Tomefy | P1 | 10 | | |
-| J3-06 | Page `/evenements/:id` (vue créateur) : afficher titre, type, date, description | Tsimbina | P1 | 25 | | |
-| J3-07 | Section Partager : lien `<origin>/e/<id>`, bouton Copier (`navigator.clipboard`), bouton Partager (`@capacitor/share`) | Tsimbina | P1 | 30 | | |
+| J3-06 | Page `/evenements/:id` (vue créateur) : afficher titre, type, date, description | Tsimbina | P1 | 25 | | ✔ |
+| J3-07 | Section Partager : lien `<origin>/e/<id>`, bouton Copier (`navigator.clipboard`), bouton Partager (`@capacitor/share`) | Tsimbina | P1 | 30 | | ✔ |
 | J3-08 | QR code du lien : `npm install qrcode @types/qrcode`, rendu dans une `<img>` | Tomefy | P1 | 30 | | |
 | J3-09 | Questions du jour | Tous | P1 | 20 | | |
 
