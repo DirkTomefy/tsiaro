@@ -10,50 +10,52 @@
     </ion-header>
 
     <ion-content class="ion-padding">
-      <div class="intro">
-        <h1>Créer un événement</h1>
-        <p>Renseignez les premières informations. Vous pourrez les compléter plus tard.</p>
+      <div class="nb-container">
+        <span class="nb-badge nb-badge--primary">Nouveau</span>
+        <h1 class="nb-title">Créer un événement</h1>
+        <p class="nb-lead">Renseignez les premières informations. Vous pourrez les compléter plus tard.</p>
+
+        <form class="nb-form" novalidate @submit.prevent="submit">
+          <div class="nb-field">
+            <ion-input v-model="form.titre" label="Nom de l'événement" label-placement="stacked"
+              placeholder="Ex. Anniversaire, conférence..."
+              :class="{ 'ion-invalid ion-touched': errors.value.titre }" :error-text="errors.value.titre" />
+          </div>
+          <div class="nb-field">
+            <ion-input v-model="form.nomUser" label="Nom" label-placement="stacked"
+              placeholder="Ex. Rakoto"
+              :class="{ 'ion-invalid ion-touched': errors.value.nomUser }" :error-text="errors.value.nomUser" />
+          </div>
+          <div class="nb-field">
+            <ion-textarea v-model="form.description" label="Description" label-placement="stacked"
+              placeholder="Présentez votre événement..." :rows="4" />
+          </div>
+          <div class="nb-field">
+            <ion-input v-model="form.lieu" label="Lieu" label-placement="stacked"
+              placeholder="Adresse ou lieu de l'événement" />
+          </div>
+          <div class="nb-field">
+            <ion-input v-model="form.date" type="date" label="Date prévue" label-placement="stacked"
+              :class="{ 'ion-invalid ion-touched': errors.value.date }" :error-text="errors.value.date" />
+          </div>
+          <div class="nb-field">
+            <ion-select v-model="form.type" label="Type" label-placement="stacked" interface="popover"
+              :class="{ 'ion-invalid ion-touched': errors.value.type }" :error-text="errors.value.type">
+              <ion-select-option v-for="type in TYPEEVENEMENTS" :key="type.value" :value="type.value">
+                {{ type.label }}
+              </ion-select-option>
+            </ion-select>
+          </div>
+
+          <div class="nb-actions">
+            <ion-button type="submit" expand="block">
+              Continuer
+              <ion-icon slot="end" :icon="arrowForwardOutline" />
+            </ion-button>
+            <p class="nb-muted">Cette page constitue actuellement une interface de base : l'enregistrement sera relié à votre API ultérieurement.</p>
+          </div>
+        </form>
       </div>
-
-      <ion-list lines="full">
-        <ion-item>
-          <ion-input v-model="form.titre" label="Nom de l'événement" label-placement="stacked"
-            placeholder="Ex. Anniversaire, conférence..."
-            :class="{ 'ion-invalid ion-touched': errors.value.titre }" :error-text="errors.value.titre" />
-        </ion-item>
-        <ion-item>
-          <ion-input v-model="form.nomUser" label="Nom" label-placement="stacked"
-            placeholder="Ex. Rakoto"
-            :class="{ 'ion-invalid ion-touched': errors.value.nomUser }" :error-text="errors.value.nomUser" />
-        </ion-item>
-        <ion-item>
-          <ion-textarea v-model="form.description" label="Description" label-placement="stacked"
-            placeholder="Présentez votre événement..." :rows="4" />
-        </ion-item>
-        <ion-item>
-          <ion-input v-model="form.lieu" label="Lieu" label-placement="stacked"
-            placeholder="Adresse ou lieu de l'événement" />
-        </ion-item>
-        <ion-item>
-          <ion-input v-model="form.date" type="date" label="Date Prevue" label-placement="stacked"
-            :class="{ 'ion-invalid ion-touched': errors.value.date }" :error-text="errors.value.date" />
-        </ion-item>
-        <ion-item>
-          <ion-select v-model="form.type" label="Type" label-placement="stacked"
-            :class="{ 'ion-invalid ion-touched': errors.value.type }" :error-text="errors.value.type">
-            <ion-select-option v-for="type in TYPEEVENEMENTS" :key="type.value" :value="type.value">
-              {{ type.label }}
-            </ion-select-option>
-          </ion-select>
-        </ion-item>
-      </ion-list>
-
-      <ion-button expand="block" class="submit-button" @click="submit">
-        Continuer
-      </ion-button>
-      <ion-text color="medium">
-        <p class="note">Cette page constitue actuellement une interface de base : l'enregistrement sera relié à votre API ultérieurement.</p>
-      </ion-text>
     </ion-content>
   </ion-page>
 </template>
@@ -65,9 +67,10 @@ import { TYPEEVENEMENTS, type TypeEvenement , type NouvelleEvenement,type Erreur
 import { aujourdhui } from "@/utils/date";
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton,
-  IonContent, IonList, IonItem, IonInput, IonTextarea, IonSelect, IonSelectOption,
-  IonButton, IonText,
+  IonContent, IonInput, IonTextarea, IonSelect, IonSelectOption,
+  IonButton, IonIcon,
 } from '@ionic/vue';
+import { arrowForwardOutline } from 'ionicons/icons';
 
 
 const router = useRouter();
@@ -115,9 +118,3 @@ function submit() {
   router.push('/accueil');
 }
 </script>
-
-<style scoped>
-.intro h1 { font-size: 25px; font-weight: 750; }
-.intro p, .note { color: var(--ion-color-medium); line-height: 1.5; }
-.submit-button { margin-top: 28px; }
-</style>

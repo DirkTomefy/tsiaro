@@ -18,11 +18,15 @@ import '@ionic/vue/css/padding.css';
 import '@ionic/vue/css/text-alignment.css';
 import '@ionic/vue/css/flex-utils.css';
 import '@ionic/vue/css/display.css';
-/* Mode sombre automatique selon le réglage du téléphone */
-import '@ionic/vue/css/palettes/dark.system.css';
+/* Pas de palette sombre : le style neo-brutalist est pensé sur fond blanc */
 
-/* Couleurs de l'application */
+/* Polices embarquées (fonctionnent hors-ligne et dans l'APK) */
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/manrope';
+
+/* Design tokens (couleurs, typo, espacements) puis styles réutilisables .nb-* */
 import './theme/variables.css';
+import './theme/neo.css';
 
 const app = createApp(App)
   .use(IonicVue)
