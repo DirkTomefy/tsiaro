@@ -100,9 +100,9 @@ Docs : Firestore « Data model », Auth « Anonymous authentication ».
 
 | ID | Tâche | Dev | Prio | Théo. | Réel | ✔ |
 |---|---|---|---|---|---|---|
-| J2-01 | `src/types/evenement.ts` : `Evenement`, `NouvelEvenement`, `Participant`, `Photo`, type union `TypeFete` | Tomefy | P1 | 20 | | |
-| J2-02 | `NouvelEvenementPage.vue` : `ion-input` (titre, nom créateur), `ion-select` (type), `ion-datetime`, `ion-textarea` | Tomefy | P1 | 30 | | |
-| J2-03 | Validation : champs obligatoires, date non passée, messages d'erreur sous les champs | Tomefy | P1 | 30 | | |
+| J2-01 | `src/types/evenement.ts` : `Evenement`, `NouvelEvenement`, `Participant`, `Photo`, type union `TypeFete` | Tomefy | P1 | 20 | | ✔ |
+| J2-02 | `NouvelEvenementPage.vue` : `ion-input` (titre, nom créateur), `ion-select` (type), `ion-datetime`, `ion-textarea` | Tomefy | P1 | 30 | | ✔ |
+| J2-03 | Validation : champs obligatoires, date non passée, messages d'erreur sous le+ | Tomefy | P1 | 30 | | |
 | J2-04 | `npm i -g firebase-tools`, `firebase login`, `firebase init` (Firestore + Hosting) | Tsimbina | P1 | 20 | | |
 | J2-05 | `firestore.rules` pour `evenements` : lecture si connecté, création si `createurUid == request.auth.uid`, modif/suppression par le créateur | Tsimbina | P1 | 30 | | |
 | J2-06 | Règles `participants/{uid}` : chacun n'écrit **que** son propre document | Tsimbina | P1 | 20 | | |
