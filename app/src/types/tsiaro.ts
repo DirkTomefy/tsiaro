@@ -15,6 +15,7 @@ export interface Evenement {
   type: TypeEvenement;
   date: Timestamp;
   description: string;
+  lieu: string;
   createurUid: string;
   createurNom: string;
   creeLe: Timestamp;
@@ -33,8 +34,11 @@ export interface Photo {
   creeLe: Timestamp;
 }
 
-export interface NouvelleCommande {
+export interface NouvelleEvenement {
   titre: string;
   type: TypeEvenement;
   description: string;
+  lieu: string;
+  nomUser: string;
+  date: string;
 }
