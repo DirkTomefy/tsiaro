@@ -468,16 +468,30 @@ ion-alert.nb-confirmation .alert-button.nb-confirmation__danger { color: var(--c
   list-style: none;
 }
 .nb-choix ion-checkbox {
+  --size: 16px;
+  --border-radius: 50%;
+  --border-width: 2px;
+  --border-color: var(--color-border);
+  --border-color-checked: var(--color-border);
+  --checkbox-background: var(--color-background);
+  --checkbox-background-checked: var(--color-text);
   max-width: 100%;
-  padding: 7px var(--space-4);
+  padding: 7px var(--space-3);
   border: var(--border);
   border-radius: var(--radius-pill);
   background: var(--color-background);
   font-size: var(--text-sm);
   font-weight: 600;
 }
-.nb-choix ion-checkbox::part(container) { display: none; }
-.nb-choix ion-checkbox::part(label) { margin: 0; }
+.nb-choix ion-checkbox::part(mark) { display: none; }
+.nb-choix ion-checkbox::part(label) { margin: 0 0 0 var(--space-2); }
+.nb-choix ion-checkbox.checkbox-checked::part(container) {
+  box-shadow: inset 0 0 0 3px var(--color-background);
+}
+.nb-choix ion-checkbox.checkbox-indeterminate::part(container) {
+  background: linear-gradient(90deg, var(--color-text) 50%, var(--color-background) 50%);
+  box-shadow: inset 0 0 0 3px var(--color-background);
+}
 .nb-choix ion-checkbox.checkbox-checked { background: var(--color-primary); font-weight: 800; }
 .nb-choix ion-checkbox.ion-focused { outline: var(--focus-ring); outline-offset: 2px; }
 
