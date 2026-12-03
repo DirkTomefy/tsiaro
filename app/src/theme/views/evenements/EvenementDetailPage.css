@@ -85,11 +85,11 @@
 
 .nb-section > .nb-subtitle { margin-bottom: var(--space-4); }
 
-/* Description dans la carte d'en-tête, séparée par un trait pointillé */
+/* Petite section Détails sous Date / Lieu : titre + texte, sans carte */
+.detail__details { margin-top: var(--space-6); }
+.detail__details .nb-subtitle { margin: 0 0 var(--space-2); font-size: var(--text-lg); }
 .detail__description {
-  margin: var(--space-4) 0 0;
-  padding-top: var(--space-4);
-  border-top: var(--border-width) dashed var(--color-border);
+  margin: 0;
   font-size: var(--text-md);
   line-height: 1.6;
   white-space: pre-line;

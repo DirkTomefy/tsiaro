@@ -91,8 +91,8 @@
                 </button>
                 <div class="accueil__pied">
                   <span class="accueil__etiquettes">
-                    <span class="nb-badge nb-badge--accent">{{ libelleType(evt.type) }}</span>
-                    <span v-if="!estAMoi(evt)" class="nb-badge">Invité</span>
+                    <span class="nb-badge nb-badge--sm nb-badge--accent">{{ libelleType(evt.type) }}</span>
+                    <span v-if="!estAMoi(evt)" class="nb-badge nb-badge--sm">Invité</span>
                   </span>
                   <ion-button
                     fill="outline"

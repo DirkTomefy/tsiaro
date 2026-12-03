@@ -1,5 +1,5 @@
 import { reactive, ref } from 'vue';
-import { loadingController } from '@ionic/vue';
+import { alertController, loadingController } from '@ionic/vue';
 import {
   connexionOuInscription, deconnexion, envoyerReinitialisation, messageErreurAuth,
 } from '@/services/auth';
@@ -55,11 +55,28 @@ export function useConnexion() {
   return { form, erreurs, valider, motDePasseOublie };
 }
 
+/** Demande confirmation avant de déconnecter. Renvoie true si l'utilisateur valide. */
+async function confirmerDeconnexion(): Promise<boolean> {
+  const alerte = await alertController.create({
+    header: 'Se déconnecter ?',
+    message: 'Vous devrez vous reconnecter pour revoir vos événements.',
+    cssClass: 'nb-confirmation',
+    buttons: [
+      { text: 'Annuler', role: 'cancel' },
+      { text: 'Se déconnecter', role: 'confirm', cssClass: 'nb-confirmation__danger' },
+    ],
+  });
+  await alerte.present();
+  const { role } = await alerte.onDidDismiss();
+  return role === 'confirm';
+}
+
 /**
- * Déconnexion. On recharge la page ensuite : les pages Ionic restent en cache et
+ * Déconnexion après confirmation. On recharge la page ensuite : les pages Ionic restent en cache et
  * garderaient les données de l'ancien compte (événements, notifications).
  */
 export async function seDeconnecter() {
+  if (!(await confirmerDeconnexion())) return;
   await deconnexion();
   window.location.replace('/connexion');
 }

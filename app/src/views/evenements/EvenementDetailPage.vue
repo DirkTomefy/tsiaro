@@ -40,7 +40,6 @@
               <ion-icon :icon="personCircleOutline" aria-hidden="true" />
               Organisé par <strong>{{ evenement.createurNom }}</strong>
             </p>
-            <p v-if="evenement.description" class="detail__description">{{ evenement.description }}</p>
             <!-- Modification et suppression réservées au créateur -->
             <div v-if="estCreateur" class="detail__gestion">
               <ion-button fill="outline" size="small" @click="modifier">
@@ -68,6 +67,12 @@
               <dd class="detail__valeur">{{ evenement.lieu || 'Non précisé' }}</dd>
             </div>
           </dl>
+
+          <!-- Détails : description libre, hors de la carte d'en-tête -->
+          <section v-if="evenement.description" class="detail__details">
+            <h2 class="nb-subtitle">Détails</h2>
+            <p class="detail__description">{{ evenement.description }}</p>
+          </section>
 
           <!-- Participation : bouton Participer pour un invité, statut pour un participant -->
           <section v-if="!chargementParticipation" class="nb-section">

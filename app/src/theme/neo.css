@@ -53,6 +53,14 @@ h1, h2, h3, ion-title, .nb-title {
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+/* Petite variante pour les listes : lisible sans prendre la place du titre */
+.nb-badge--sm {
+  padding: 2px var(--space-2);
+  border-width: 1.5px;
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+}
 .nb-badge--tilt { transform: rotate(-3deg); }
 .nb-badge--primary { background: var(--color-primary); }
 .nb-badge--accent { background: var(--color-accent); }
@@ -427,6 +435,7 @@ ion-alert.nb-confirmation .alert-button.nb-confirmation__danger { color: var(--c
   --border-color: var(--color-border);
   --border-color-checked: var(--color-text);
   --checkmark-color: var(--color-background);
+  --border-radius: 50%; /* coche ronde, la pilule reste telle quelle */
   max-width: 100%;
   padding: 6px var(--space-3);
   border: var(--border);
@@ -436,6 +445,7 @@ ion-alert.nb-confirmation .alert-button.nb-confirmation__danger { color: var(--c
   font-weight: 700;
 }
 .nb-choix ion-checkbox.checkbox-checked { background: var(--color-primary); }
+.nb-choix ion-checkbox::part(mark) { stroke-linecap: round; stroke-linejoin: round; }
 
 /* Pastille de compteur (onglets, cloche) */
 .nb-pastille {
