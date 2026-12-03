@@ -79,6 +79,18 @@
             </div>
           </dl>
 
+          <!-- Invitation : bouton Participer pour un invité -->
+          <section v-if="!chargementParticipation && !estParticipant" class="detail__participer">
+            <div class="detail__invitation">
+              <h2 class="nb-subtitle">Vous êtes invité !</h2>
+              <p>Rejoignez l'événement pour envoyer vos photos et voir celles des autres.</p>
+              <ion-button expand="block" @click="modalParticiper = true">
+                <ion-icon slot="start" :icon="personAddOutline" />
+                Participer
+              </ion-button>
+            </div>
+          </section>
+
           <!-- Détails repliable : description + statut de participation -->
           <details
             v-if="evenement.description || (!chargementParticipation && estParticipant)"
@@ -97,18 +109,6 @@
               </p>
             </div>
           </details>
-
-          <!-- Invitation : bouton Participer pour un invité -->
-          <section v-if="!chargementParticipation && !estParticipant" class="nb-section">
-            <div class="detail__invitation">
-              <h2 class="nb-subtitle">Vous êtes invité !</h2>
-              <p>Rejoignez l'événement pour envoyer vos photos et voir celles des autres.</p>
-              <ion-button expand="block" @click="modalParticiper = true">
-                <ion-icon slot="start" :icon="personAddOutline" />
-                Participer
-              </ion-button>
-            </div>
-          </section>
 
           <!-- Inviter : repliable, QR code centré (facile à scanner sur téléphone), actions dessous -->
           <details class="detail__details detail__inviter">
@@ -139,6 +139,11 @@
               </div>
             </div>
           </details>
+
+          <ion-button class="detail__photos-bas" expand="block" @click="voirPhotos">
+            <ion-icon slot="start" :icon="imagesOutline" />
+            {{ estParticipant ? 'Voir et ajouter des photos' : 'Voir les photos' }}
+          </ion-button>
 
           <ModalParticiper
             :ouvert="modalParticiper"

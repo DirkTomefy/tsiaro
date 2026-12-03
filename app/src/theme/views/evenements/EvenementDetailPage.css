@@ -229,6 +229,9 @@ ion-button.detail__supprimer.button-outline:active { --box-shadow: 0 0 0 var(--c
 ion-button.detail__supprimer::before { right: -4px; left: -4px; }
 ion-button.detail__supprimer ion-icon { font-size: 18px; }
 
+.detail__participer { margin-top: var(--space-4); }
+.detail__photos-bas { margin: var(--space-6) 0 0; }
+
 .detail__inviter-icone { order: -1; font-size: 20px; }
 .detail__inviter .detail__details-titre::before { display: none; }
 .detail__inviter .detail__partage {
