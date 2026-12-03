@@ -8,7 +8,7 @@
         <ion-title>Détails de l'événement</ion-title>
         <!-- Accès direct aux photos, toujours visible : le header reste fixe au scroll -->
         <ion-buttons v-if="evenement" slot="end">
-          <ion-button class="detail__photos" fill="solid" aria-label="Voir les photos" @click="voirPhotos">
+          <ion-button class="detail__photos" aria-label="Voir les photos" @click="voirPhotos">
             <ion-icon slot="icon-only" :icon="imagesOutline" />
           </ion-button>
         </ion-buttons>
@@ -41,7 +41,7 @@
               Organisé par <strong>{{ evenement.createurNom }}</strong>
             </p>
             <div class="detail__gestion">
-              <ion-button class="detail__voir-photos" size="small" @click="voirPhotos">
+              <ion-button class="detail__voir-photos" fill="outline" size="small" @click="voirPhotos">
                 <ion-icon slot="start" :icon="imagesOutline" />
                 Photos
               </ion-button>
@@ -132,7 +132,7 @@
                   <ion-icon slot="start" :icon="copyOutline" />
                   Copier le lien
                 </ion-button>
-                <ion-button v-if="peutPartager" @click="partager">
+                <ion-button v-if="peutPartager" fill="outline" @click="partager">
                   <ion-icon slot="start" :icon="shareSocialOutline" />
                   Partager
                 </ion-button>
@@ -140,7 +140,12 @@
             </div>
           </details>
 
-          <ion-button class="detail__photos-bas" expand="block" @click="voirPhotos">
+          <ion-button
+            class="detail__photos-bas"
+            expand="block"
+            :fill="estParticipant ? 'solid' : 'outline'"
+            @click="voirPhotos"
+          >
             <ion-icon slot="start" :icon="imagesOutline" />
             {{ estParticipant ? 'Voir et ajouter des photos' : 'Voir les photos' }}
           </ion-button>

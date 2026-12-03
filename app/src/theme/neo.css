@@ -304,15 +304,16 @@ ion-button.button-outline {
 ion-button.button-outline {
   --background: var(--color-background);
   --color: var(--color-text);
+  --box-shadow: none;
 }
 ion-button.button-small.button-solid,
 ion-button.button-small.button-outline {
   --padding-start: var(--space-4);
   --padding-end: var(--space-4);
-  --box-shadow: var(--shadow-hard-sm);
   height: 36px;
   font-size: var(--text-sm);
 }
+ion-button.button-small.button-solid { --box-shadow: var(--shadow-hard-sm); }
 
 ion-button.button-small,
 .nb-choix ion-checkbox { position: relative; }
@@ -339,6 +340,10 @@ ion-button.button-outline:active {
   transform: translate(3px, 3px);
   --box-shadow: 0 0 0 var(--color-border);
 }
+@media (hover: hover) {
+  ion-button.button-outline:hover { --box-shadow: var(--shadow-hard-sm); }
+}
+ion-button.button-outline:active { transform: translate(1px, 1px); }
 ion-button.ion-focused {
   outline: var(--focus-ring);
   outline-offset: 3px;

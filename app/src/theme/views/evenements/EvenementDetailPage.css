@@ -1,17 +1,16 @@
 /* Barre du haut : marge droite = padding du contenu (ion-padding, 16px) pour aligner le bouton */
 .detail__toolbar { --padding-end: var(--space-4); }
 
-/* Bouton photos : rond, taille fixe, ombre plus petite pour rester dans la barre */
+/* Bouton photos : raccourci discret (icône seule), taille fixe */
 .detail__photos {
   --border-radius: 50%;
   --padding-start: 0;
   --padding-end: 0;
-  --box-shadow: var(--shadow-hard-sm);
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   margin: 0;
 }
-.detail__photos ion-icon { font-size: 20px; }
+.detail__photos ion-icon { font-size: 22px; }
 
 .detail__badges {
   display: flex;
@@ -90,13 +89,12 @@
 
 .nb-section > .nb-subtitle { margin-bottom: var(--space-4); }
 
-/* Bloc Détails repliable : carte blanche, contour + petite ombre dure, coins doux */
+/* Bloc Détails repliable : carte blanche, contour sans ombre, coins doux */
 .detail__details {
   margin-top: var(--space-4);
   border: var(--border);
   border-radius: var(--radius-md);
   background: var(--color-background);
-  box-shadow: var(--shadow-hard-sm);
   overflow: hidden;
 }
 .detail__details-titre {
@@ -212,7 +210,7 @@
 }
 .detail__gestion ion-button { margin: 0; }
 /* Sélecteurs ion-button.button-outline : plus spécifiques que le style global de neo.css */
-/* Supprimer : rouge (texte, bordure, ombre) pour signaler une action destructrice */
+/* Supprimer : rouge (texte, bordure) pour signaler une action destructrice */
 ion-button.detail__supprimer.button-outline {
   --padding-start: 0;
   --padding-end: 0;
@@ -220,12 +218,10 @@ ion-button.detail__supprimer.button-outline {
   margin-left: auto;
   --color: var(--color-danger);
   --border-color: var(--color-danger);
-  --box-shadow: 2px 2px 0 var(--color-danger);
 }
 @media (hover: hover) {
-  ion-button.detail__supprimer.button-outline:hover { --box-shadow: 3px 3px 0 var(--color-danger); }
+  ion-button.detail__supprimer.button-outline:hover { --box-shadow: 2px 2px 0 var(--color-danger); }
 }
-ion-button.detail__supprimer.button-outline:active { --box-shadow: 0 0 0 var(--color-danger); }
 ion-button.detail__supprimer::before { right: -4px; left: -4px; }
 ion-button.detail__supprimer ion-icon { font-size: 18px; }
 
