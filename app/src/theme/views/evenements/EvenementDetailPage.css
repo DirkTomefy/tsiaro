@@ -200,10 +200,11 @@
   --padding-end: var(--space-4);
 }
 
-/* Boutons Modifier / Supprimer (créateur) : compacts côte à côte, séparés du texte par un pointillé */
+/* Boutons Photos / Modifier / Supprimer : compacts côte à côte, séparés du texte par un pointillé */
 .detail__gestion {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
   margin-top: var(--space-4);
   padding-top: var(--space-3);
@@ -211,10 +212,12 @@
 }
 .detail__gestion ion-button { margin: 0; }
 /* Sélecteurs ion-button.button-outline : plus spécifiques que le style global de neo.css */
-/* Modifier : action principale de gestion, fond violet */
-ion-button.detail__modifier.button-outline { --background: var(--color-secondary); }
 /* Supprimer : rouge (texte, bordure, ombre) pour signaler une action destructrice */
 ion-button.detail__supprimer.button-outline {
+  --padding-start: 0;
+  --padding-end: 0;
+  width: 36px;
+  margin-left: auto;
   --color: var(--color-danger);
   --border-color: var(--color-danger);
   --box-shadow: 2px 2px 0 var(--color-danger);
@@ -223,6 +226,17 @@ ion-button.detail__supprimer.button-outline {
   ion-button.detail__supprimer.button-outline:hover { --box-shadow: 3px 3px 0 var(--color-danger); }
 }
 ion-button.detail__supprimer.button-outline:active { --box-shadow: 0 0 0 var(--color-danger); }
+ion-button.detail__supprimer::before { right: -4px; left: -4px; }
+ion-button.detail__supprimer ion-icon { font-size: 18px; }
+
+.detail__inviter-icone { order: -1; font-size: 20px; }
+.detail__inviter .detail__details-titre::before { display: none; }
+.detail__inviter .detail__partage {
+  padding: var(--space-4);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
 
 /* Invitation à participer : information (pas d'ombre dure), seul le bouton est cliquable */
 .detail__invitation {
