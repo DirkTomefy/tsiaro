@@ -2,25 +2,43 @@ import { computed, ref } from 'vue';
 import { onIonViewWillEnter, onIonViewWillLeave } from '@ionic/vue';
 import type { Unsubscribe } from 'firebase/firestore';
 import { auth } from '@/services/firebase';
-import { ecouterMesEvenements } from '@/services/evenements';
+import { ecouterMesEvenements, getEvenement } from '@/services/evenements';
+import { lireEvenementsRejoints } from '@/services/stockage';
 import type { Evenement } from '@/types/tsiaro';
 import { joursAvant } from '@/utils/date';
 
 export type FiltreEvenements = 'tous' | 'a-venir' | 'termines';
 
 export function useMesEvenements() {
-  const evenements = ref<Evenement[]>([]);
+  const crees = ref<Evenement[]>([]); // temps réel (Firestore)
+  const rejoints = ref<Evenement[]>([]); // ids gardés sur l'appareil, rechargés à chaque entrée
   const chargement = ref(true);
   let desabonner: Unsubscribe | null = null;
 
+  async function chargerRejoints() {
+    const ids = await lireEvenementsRejoints();
+    const resultats = await Promise.allSettled(ids.map((id) => getEvenement(id)));
+    rejoints.value = resultats
+      .map((r) => (r.status === 'fulfilled' ? r.value : null))
+      .filter((e): e is Evenement => e !== null); // supprimé ou illisible : ignoré
+  }
+
   // Abonnement à l'entrée de la vue, désabonnement à la sortie (cycle de vie Ionic)
   onIonViewWillEnter(() => {
+    chargerRejoints().catch((e) => console.error(e));
     const uid = auth.currentUser?.uid;
     if (!uid || desabonner) return;
     desabonner = ecouterMesEvenements(uid, (liste) => {
-      evenements.value = [...liste].sort((a, b) => a.date.toMillis() - b.date.toMillis());
+      crees.value = liste;
       chargement.value = false;
     });
+  });
+
+  /** Créés + rejoints, sans doublon, triés par date croissante. */
+  const evenements = computed<Evenement[]>(() => {
+    const parId = new Map<string, Evenement>();
+    for (const e of [...rejoints.value, ...crees.value]) parId.set(e.id, e);
+    return [...parId.values()].sort((a, b) => a.date.toMillis() - b.date.toMillis());
   });
 
   onIonViewWillLeave(() => {

@@ -4,6 +4,7 @@ import { IonicVue } from '@ionic/vue';
 import App from './App.vue';
 import router from './router';
 import { connexionAnonyme } from './services/auth';
+import { defineCustomElements } from '@ionic/pwa-elements/loader';
 // import { restaurerPanier } from '@/composables/usePanier';
 // import { restaurerFavoris } from '@/composables/useFavoris';
 
@@ -27,6 +28,9 @@ import '@fontsource-variable/manrope';
 /* Design tokens (couleurs, typo, espacements) puis styles réutilisables .nb-* */
 import './theme/variables.css';
 import './theme/neo.css';
+
+// Interface caméra / sélection de fichier de @capacitor/camera sur le web (inutile dans l'APK)
+defineCustomElements(window);
 
 const app = createApp(App)
   .use(IonicVue)

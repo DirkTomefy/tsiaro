@@ -1,5 +1,4 @@
 import {
-  addDoc,
   collection,
   doc,
   getDoc,
@@ -7,7 +6,9 @@ import {
   query,
   serverTimestamp,
   Timestamp,
+  updateDoc,
   where,
+  writeBatch,
   type Unsubscribe,
 } from "firebase/firestore";
 import { auth, DB } from "@/services/firebase";
@@ -16,24 +17,48 @@ const COLLECTION = "evenements";
 
 type EvenementFirestore = Omit<Evenement, "id">;
 
-export async function creerEvenement(data: NouvelleEvenement): Promise<string> {
-  const user = auth.currentUser;
-  if (!user) {
-    throw new Error("Utilisateur non connecté");
-  }
-
-  const ref = await addDoc(collection(DB, COLLECTION), {
+/** Champs modifiables d'un événement, à partir des valeurs du formulaire. */
+function champsEvenement(data: NouvelleEvenement) {
+  return {
     titre: data.titre.trim(),
     type: data.type,
     description: data.description.trim(),
     lieu: data.lieu.trim(),
     createurNom: data.nomUser.trim(),
     date: Timestamp.fromDate(new Date(`${data.date}T00:00:00`)),
-    createurUid: user.uid, 
+  };
+}
+
+/**
+ * Crée l'événement ET inscrit le créateur comme participant, dans un seul batch :
+ * les deux écritures réussissent ensemble ou échouent ensemble.
+ */
+export async function creerEvenement(data: NouvelleEvenement): Promise<string> {
+  const user = auth.currentUser;
+  if (!user) {
+    throw new Error("Utilisateur non connecté");
+  }
+
+  const ref = doc(collection(DB, COLLECTION)); // id généré côté client, avant l'écriture
+  const batch = writeBatch(DB);
+  batch.set(ref, {
+    ...champsEvenement(data),
+    createurUid: user.uid,
     creeLe: serverTimestamp(),
   });
+  batch.set(doc(DB, COLLECTION, ref.id, "participants", user.uid), {
+    nom: data.nomUser.trim(),
+    prenom: "",
+    rejointLe: serverTimestamp(),
+  });
+  await batch.commit();
 
   return ref.id;
+}
+
+/** Modifie un événement. Réservé au créateur (vérifié aussi par firestore.rules). */
+export async function modifierEvenement(id: string, data: NouvelleEvenement): Promise<void> {
+  await updateDoc(doc(DB, COLLECTION, id), champsEvenement(data));
 }
 
 

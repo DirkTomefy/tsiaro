@@ -11,11 +11,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@capacitor/camera": "^8.2.7",
     "@capacitor/core": "8.5.3",
     "@capacitor/preferences": "^8.0.1",
     "@capacitor/share": "^8.0.3",
     "@fontsource-variable/manrope": "^5.3.0",
     "@fontsource-variable/space-grotesk": "^5.3.0",
+    "@ionic/pwa-elements": "^3.4.0",
     "@ionic/vue": "9.0.7",
     "@ionic/vue-router": "9.0.7",
     "firebase": "^13.4.0",

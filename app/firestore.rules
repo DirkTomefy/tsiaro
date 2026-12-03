@@ -1,0 +1,46 @@
+rules_version = '2';
+
+// Règles de sécurité Tsiaro. Déployer avec : firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function connecte() {
+      return request.auth != null;
+    }
+
+    function estParticipant(evenementId) {
+      return exists(/databases/$(database)/documents/evenements/$(evenementId)/participants/$(request.auth.uid));
+    }
+
+    match /evenements/{evenementId} {
+      // Toute personne qui a le lien (connectée en anonyme) peut lire l'événement
+      allow read: if connecte();
+      // Créer : le createurUid doit être le sien
+      allow create: if connecte() && request.resource.data.createurUid == request.auth.uid;
+      // Modifier / supprimer : créateur seulement, et il ne peut pas se « donner » l'événement à un autre
+      allow update: if connecte()
+        && resource.data.createurUid == request.auth.uid
+        && request.resource.data.createurUid == resource.data.createurUid;
+      allow delete: if connecte() && resource.data.createurUid == request.auth.uid;
+
+      // Participants : l'id du document est l'uid, chacun n'écrit que le sien
+      match /participants/{uid} {
+        allow read: if connecte();
+        allow create, update: if connecte() && uid == request.auth.uid;
+        allow delete: if false;
+      }
+
+      // Photos : seuls les participants envoient, sous leur propre uid, < 900 000 caractères
+      match /photos/{photoId} {
+        allow read: if connecte();
+        allow create: if connecte()
+          && estParticipant(evenementId)
+          && request.resource.data.auteurUid == request.auth.uid
+          && request.resource.data.image is string
+          && request.resource.data.image.size() < 900000;
+        allow update: if false;
+        allow delete: if connecte() && resource.data.auteurUid == request.auth.uid;
+      }
+    }
+  }
+}

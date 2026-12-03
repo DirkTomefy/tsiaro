@@ -41,6 +41,11 @@
               Organisé par <strong>{{ evenement.createurNom }}</strong>
             </p>
             <p v-if="evenement.description" class="detail__description">{{ evenement.description }}</p>
+            <!-- Modification réservée au créateur -->
+            <ion-button v-if="estCreateur" class="detail__modifier" fill="outline" size="small" @click="modifier">
+              <ion-icon slot="start" :icon="createOutline" />
+              Modifier
+            </ion-button>
           </section>
 
           <dl class="detail__infos">
@@ -57,6 +62,23 @@
               <dd class="detail__valeur">{{ evenement.lieu || 'Non précisé' }}</dd>
             </div>
           </dl>
+
+          <!-- Participation : bouton Participer pour un invité, statut pour un participant -->
+          <section v-if="!chargementParticipation" class="nb-section">
+            <div v-if="!estParticipant" class="detail__invitation">
+              <h2 class="nb-subtitle">Vous êtes invité !</h2>
+              <p>Rejoignez l'événement pour envoyer vos photos et voir celles des autres.</p>
+              <ion-button expand="block" @click="modalParticiper = true">
+                <ion-icon slot="start" :icon="personAddOutline" />
+                Participer
+              </ion-button>
+            </div>
+            <p v-else class="detail__statut">
+              <ion-icon :icon="checkmarkCircleOutline" aria-hidden="true" />
+              <span v-if="estCreateur">Vous êtes l'organisateur et participant.</span>
+              <span v-else>Vous participez en tant que <strong>{{ monNom }}</strong>.</span>
+            </p>
+          </section>
 
           <!-- Inviter : QR code grand et centré (facile à scanner sur téléphone), actions dessous -->
           <section class="nb-section">
@@ -87,9 +109,17 @@
           <section class="nb-section">
             <ion-button expand="block" @click="voirPhotos">
               <ion-icon slot="start" :icon="imagesOutline" />
-              Voir les photos
+              {{ estParticipant ? 'Voir et ajouter des photos' : 'Voir les photos' }}
             </ion-button>
           </section>
+
+          <ModalParticiper
+            :ouvert="modalParticiper"
+            :titre="evenement.titre"
+            :identite="identite"
+            @fermer="modalParticiper = false"
+            @participer="onParticiper"
+          />
         </template>
       </div>
     </ion-content>
@@ -97,18 +127,22 @@
 </template>
 
 <script setup lang="ts">
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton,
-  IonButton, IonIcon, IonContent,
+  IonButton, IonIcon, IonContent, loadingController,
 } from '@ionic/vue';
 import {
-  alertCircleOutline, calendarOutline, copyOutline, imagesOutline, locationOutline,
-  personCircleOutline, shareSocialOutline,
+  alertCircleOutline, calendarOutline, checkmarkCircleOutline, copyOutline, createOutline,
+  imagesOutline, locationOutline, personAddOutline, personCircleOutline, shareSocialOutline,
 } from 'ionicons/icons';
 import type { Timestamp } from 'firebase/firestore';
 import { useEvenement } from '@/composables/useEvenement';
 import { usePartage } from '@/composables/usePartage';
+import { useParticipation } from '@/composables/useParticipation';
+import ModalParticiper from '@/components/ModalParticiper.vue';
+import { afficherAlerte } from '@/utils/alerte';
 import { TYPEEVENEMENTS, type TypeEvenement } from '@/types/tsiaro';
 import { compteARebours } from '@/utils/date';
 
@@ -117,6 +151,30 @@ const router = useRouter();
 
 const { evenement, chargement } = useEvenement(props.id);
 const { lien, qrCode, peutPartager, copier, partager } = usePartage(props.id, () => evenement.value?.titre ?? 'Événement');
+
+const {
+  estCreateur, estParticipant, monNom, identite, chargement: chargementParticipation, participer,
+} = useParticipation(props.id, evenement);
+const modalParticiper = ref(false);
+
+async function onParticiper(nom: string, prenom: string) {
+  const loading = await loadingController.create({ message: 'Inscription...' });
+  await loading.present();
+  try {
+    await participer(nom, prenom);
+    modalParticiper.value = false;
+    await afficherAlerte(`Bienvenue ${prenom} !`, 'succes');
+  } catch (e) {
+    console.error(e);
+    await afficherAlerte("Impossible de rejoindre l'événement. Réessayez.", 'erreur');
+  } finally {
+    await loading.dismiss();
+  }
+}
+
+function modifier() {
+  router.push({ name: 'evenement-modifier', params: { id: props.id } });
+}
 
 function voirPhotos() {
   router.push({ name: 'evenement-photos', params: { id: props.id } });

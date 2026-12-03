@@ -1,0 +1,56 @@
+/* Grille de miniatures carrées : 3 colonnes sur téléphone, plus sur grand écran */
+.galerie {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Miniature = bouton (ouvre la photo) : bordure + petite ombre dure, comme tout ce qui est cliquable */
+.galerie__miniature {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 0;
+  overflow: hidden;
+  border: var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-hard-sm);
+  cursor: pointer;
+  transition: transform var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+}
+.galerie__miniature:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--color-border);
+}
+.galerie__miniature:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.galerie__miniature img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Plein écran : photo entière sur fond sombre */
+.galerie__modal ion-content { --background: var(--color-text); }
+.galerie__plein-ecran {
+  display: grid;
+  place-items: center;
+  gap: var(--space-3);
+  min-height: 100%;
+  padding: var(--space-4);
+}
+.galerie__plein-ecran img {
+  display: block;
+  max-width: 100%;
+  max-height: 75vh;
+  border-radius: var(--radius-sm);
+}
+.galerie__legende { margin: 0; color: var(--color-background); font-size: var(--text-sm); }
+
+@media (prefers-reduced-motion: reduce) {
+  .galerie__miniature { transition: none; }
+}

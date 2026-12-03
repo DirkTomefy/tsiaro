@@ -29,6 +29,7 @@ export interface Participant {
 }
 
 export interface Photo {
+  id: string; // id du document Firestore (pas stocké dans le document)
   auteurUid: string;
   auteurNom: string;
   image: string; // data URL JPEG base64
@@ -44,6 +45,13 @@ export interface NouvelleEvenement {
   date: string;
 }
 
+
+/** Photos d'une même personne, pour la vue « Par personne ». */
+export interface PhotosDePersonne {
+  auteurUid: string;
+  auteurNom: string;
+  photos: Photo[];
+}
 
 export interface ErreurFormulaire {
   value: Partial<Record<keyof NouvelleEvenement, string>>;

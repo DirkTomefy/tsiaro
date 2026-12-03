@@ -27,19 +27,28 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/evenements/EvenementDetailPage.vue'),
         props: true,
       },
+      {
+        path: 'evenements/:id/modifier',
+        name: 'evenement-modifier',
+        component: () => import('@/views/evenements/EvenementModifierPage.vue'),
+        props: true,
+      },
+      {
+        path: 'evenements/:id/photos',
+        name: 'evenement-photos',
+        component: () => import('@/views/evenements/EvenementPhotosPage.vue'),
+        props: true,
+      },
     ],
   },
+  // Liens publics (QR code, partage) : courts, ils mènent aux pages de l'événement
   {
     path: '/e/:id/photos',
-    name: 'evenement-photos',
-    component: () => import('@/views/evenements/EvenementPhotosPage.vue'),
-    props: true,
+    redirect: (to) => ({ name: 'evenement-photos', params: { id: to.params.id } }),
   },
   {
     path: '/e/:id',
-    name: 'evenement-public',
-    component: () => import('@/views/evenements/EvenementPublicPage.vue'),
-    props: true,
+    redirect: (to) => ({ name: 'evenement-detail', params: { id: to.params.id } }),
   },
   {
     path: '/:pathMatch(.*)*',
