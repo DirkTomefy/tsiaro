@@ -20,7 +20,7 @@
         </div>
 
         <ul v-else class="notifs">
-          <li v-for="n in notifications" :key="n.id">
+          <li v-for="n in groupes" :key="n.id">
             <!-- Toute la ligne est cliquable : ouvre l'événement concerné -->
             <button type="button" class="notifs__item" :class="{ 'notifs__item--non-lue': !n.lue }" @click="ouvrir(n)">
               <span class="notifs__icone" :class="`notifs__icone--${n.type}`" aria-hidden="true">
@@ -46,19 +46,18 @@ import {
   onIonViewWillLeave,
 } from '@ionic/vue';
 import { imageOutline, notificationsOutline, personAddOutline } from 'ionicons/icons';
-import { texteNotification, useNotifications } from '@/composables/useNotifications';
-import type { Notification } from '@/types/tsiaro';
+import { texteNotification, useNotifications, type GroupeNotifications } from '@/composables/useNotifications';
 import { ilYa } from '@/utils/date';
 
 const router = useRouter();
-const { notifications, nonLues, toutMarquerLu } = useNotifications();
+const { notifications, groupes, nonLues, toutMarquerLu } = useNotifications();
 
 // Les non lues restent en évidence pendant la visite, puis passent en « lues » en quittant la page
 onIonViewWillLeave(() => {
   toutMarquerLu().catch((e) => console.error(e));
 });
 
-function ouvrir(n: Notification) {
+function ouvrir(n: GroupeNotifications) {
   const nom = n.type === 'photo' ? 'evenement-photos' : 'evenement-detail';
   router.push({ name: nom, params: { id: n.evenementId } });
 }

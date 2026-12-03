@@ -21,6 +21,31 @@ export async function inscription(email: string, motDePasse: string): Promise<Us
   return cred.user;
 }
 
+/**
+ * Un seul formulaire : on essaie de se connecter, et si le compte n'existe pas on le crée.
+ * Firebase répond « invalid-credential » aussi bien pour un compte absent que pour un mauvais
+ * mot de passe (protection contre l'énumération des emails) : on tente donc la création,
+ * et « email-already-in-use » veut alors dire que le mot de passe était faux.
+ */
+export async function connexionOuInscription(
+  email: string, motDePasse: string
+): Promise<{ user: User; nouveau: boolean }> {
+  try {
+    return { user: await connexion(email, motDePasse), nouveau: false };
+  } catch (e) {
+    const code = (e as { code?: string })?.code;
+    if (code !== "auth/invalid-credential" && code !== "auth/user-not-found") throw e;
+  }
+  try {
+    return { user: await inscription(email, motDePasse), nouveau: true };
+  } catch (e) {
+    if ((e as { code?: string })?.code === "auth/email-already-in-use") {
+      throw Object.assign(new Error("Mot de passe incorrect"), { code: "auth/wrong-password" });
+    }
+    throw e;
+  }
+}
+
 export async function deconnexion(): Promise<void> {
   await signOut(auth);
 }
@@ -48,10 +73,7 @@ export function messageErreurAuth(e: unknown): string {
   switch (code) {
     case "auth/invalid-credential":
     case "auth/wrong-password":
-    case "auth/user-not-found":
-      return "Email ou mot de passe incorrect.";
-    case "auth/email-already-in-use":
-      return "Un compte existe déjà avec cet email. Connectez-vous.";
+      return "Mot de passe incorrect pour cet email.";
     case "auth/invalid-email":
       return "Adresse email invalide.";
     case "auth/weak-password":

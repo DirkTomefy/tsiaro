@@ -1,28 +1,21 @@
-import { computed, reactive, ref } from 'vue';
+import { reactive, ref } from 'vue';
 import { loadingController } from '@ionic/vue';
 import {
-  connexion, deconnexion, envoyerReinitialisation, inscription, messageErreurAuth,
+  connexionOuInscription, deconnexion, envoyerReinitialisation, messageErreurAuth,
 } from '@/services/auth';
 import { afficherAlerte } from '@/utils/alerte';
 
-export type ModeConnexion = 'connexion' | 'inscription';
-
 const EMAIL_VALIDE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Formulaire de connexion / inscription par email. */
+/** Formulaire unique : connexion, ou création automatique du compte s'il n'existe pas. */
 export function useConnexion() {
-  const mode = ref<ModeConnexion>('connexion');
-  const form = reactive({ email: '', motDePasse: '', confirmation: '' });
+  const form = reactive({ email: '', motDePasse: '' });
   const erreurs = ref<Partial<Record<keyof typeof form, string>>>({});
-  const estInscription = computed(() => mode.value === 'inscription');
 
   function verifier(): boolean {
     const e: typeof erreurs.value = {};
     if (!EMAIL_VALIDE.test(form.email.trim())) e.email = 'Adresse email invalide.';
     if (form.motDePasse.length < 6) e.motDePasse = '6 caractères minimum.';
-    if (estInscription.value && form.confirmation !== form.motDePasse) {
-      e.confirmation = 'Les mots de passe ne correspondent pas.';
-    }
     erreurs.value = e;
     return Object.keys(e).length === 0;
   }
@@ -30,13 +23,11 @@ export function useConnexion() {
   /** Renvoie true si l'utilisateur est connecté à la fin. */
   async function valider(): Promise<boolean> {
     if (!verifier()) return false;
-    const loading = await loadingController.create({
-      message: estInscription.value ? 'Création du compte...' : 'Connexion...',
-    });
+    const loading = await loadingController.create({ message: 'Connexion...' });
     await loading.present();
     try {
-      if (estInscription.value) await inscription(form.email, form.motDePasse);
-      else await connexion(form.email, form.motDePasse);
+      const { nouveau } = await connexionOuInscription(form.email, form.motDePasse);
+      if (nouveau) await afficherAlerte('Compte créé. Bienvenue !', 'succes');
       return true;
     } catch (e) {
       console.error(e);
@@ -61,7 +52,7 @@ export function useConnexion() {
     }
   }
 
-  return { mode, form, erreurs, estInscription, valider, motDePasseOublie };
+  return { form, erreurs, valider, motDePasseOublie };
 }
 
 /**

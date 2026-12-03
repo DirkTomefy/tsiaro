@@ -23,7 +23,7 @@ h1, h2, h3, ion-title, .nb-title {
 .nb-lead {
   margin: 0;
   max-width: 45ch;
-  font-size: var(--text-base);
+  font-size: var(--text-md);
   line-height: 1.55;
   color: var(--color-text);
 }
@@ -282,14 +282,15 @@ ion-button.button-outline {
   --background-hover-opacity: 0;
   --background-activated-opacity: 0;
   --ripple-color: transparent;
-  height: 48px;
-  font-size: var(--text-base);
+  height: 44px;
+  font-size: var(--text-md);
 }
 ion-button.button-outline {
   --background: var(--color-background);
   --color: var(--color-text);
 }
-ion-button.button-small {
+ion-button.button-small.button-solid,
+ion-button.button-small.button-outline {
   --padding-start: var(--space-4);
   --padding-end: var(--space-4);
   --box-shadow: var(--shadow-hard-sm);
@@ -321,8 +322,8 @@ ion-button.button-disabled {
   opacity: 1;
 }
 
-/* Bouton texte (barre du haut) */
-ion-button.button-clear { --color: var(--color-text); }
+/* Bouton texte (barre du haut, liens) : jamais d'ombre ni de bordure */
+ion-button.button-clear { --color: var(--color-text); --box-shadow: none; font-size: var(--text-sm); }
 
 /* ============ Ionic : barre d'onglets ============ */
 ion-tab-bar {
@@ -400,7 +401,7 @@ ion-alert.nb-confirmation .alert-button.nb-confirmation__danger { color: var(--c
   --padding-start: var(--space-1);
   --padding-end: var(--space-1);
   min-width: 0;
-  min-height: 36px;
+  min-height: 32px;
   margin: 3px;
   font-size: var(--text-sm);
   font-weight: 700;
@@ -408,7 +409,8 @@ ion-alert.nb-confirmation .alert-button.nb-confirmation__danger { color: var(--c
   letter-spacing: 0;
 }
 /* Variante secondaire (2e menu sous le premier) : option active en rose, plus discrète */
-.nb-segment--secondaire ion-segment-button { --background-checked: var(--color-accent); min-height: 32px; }
+.nb-segment ion-label { margin: 0; }
+.nb-segment--secondaire ion-segment-button { --background-checked: var(--color-accent); min-height: 28px; }
 
 /* ============ Cases à cocher en pilule (choix multiples) ============ */
 .nb-choix {

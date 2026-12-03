@@ -19,10 +19,6 @@
               {{ nonLues.length > 9 ? '9+' : nonLues.length }}
             </ion-badge>
           </ion-button>
-          <ion-button @click="goToCreate">
-            <ion-icon slot="start" :icon="addOutline" />
-            Créer
-          </ion-button>
         </ion-buttons>
       </ion-toolbar>
     </ion-header>
@@ -41,7 +37,7 @@
 
         <section class="nb-section">
           <h2 class="nb-subtitle">Vos événements</h2>
-          <p class="nb-muted">Vos événements seront ici.</p>
+          <p class="nb-muted">Ceux que vous organisez et ceux où vous êtes invité.</p>
 
           <p v-if="chargement" class="nb-muted">Chargement...</p>
 
@@ -133,7 +129,7 @@ import {
   IonIcon, IonContent, IonSegment, IonSegmentButton, IonLabel, IonBadge,
 } from '@ionic/vue';
 import {
-  addOutline, arrowForwardOutline, calendarOutline, chevronForwardOutline, locationOutline,
+  arrowForwardOutline, calendarOutline, chevronForwardOutline, locationOutline,
   logOutOutline, notificationsOutline, shareSocialOutline, timeOutline,
 } from 'ionicons/icons';
 import type { Timestamp } from 'firebase/firestore';

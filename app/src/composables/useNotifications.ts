@@ -8,11 +8,46 @@ import { afficherAlerte } from '@/utils/alerte';
 const notifications = ref<Notification[]>([]);
 let desabonner: Unsubscribe | null = null;
 
-/** Texte affiché pour une notification. */
-export function texteNotification(n: Notification): string {
-  return n.type === 'participant'
-    ? `${n.auteurNom} a rejoint « ${n.evenementTitre} »`
-    : `${n.auteurNom} a envoyé une photo dans « ${n.evenementTitre} »`;
+/** Plusieurs notifications identiques à la suite (ex. 4 photos de Koto) affichées en une ligne. */
+export interface GroupeNotifications {
+  id: string;
+  type: Notification['type'];
+  auteurUid: string;
+  auteurNom: string;
+  evenementId: string;
+  evenementTitre: string;
+  creeLe: Notification['creeLe']; // la plus récente
+  lue: boolean;
+  nombre: number;
+}
+
+/** Texte affiché pour une notification (ou un groupe de notifications). */
+export function texteNotification(
+  n: Pick<Notification, 'type' | 'auteurNom' | 'evenementTitre'> & { nombre?: number }
+): string {
+  if (n.type === 'participant') return `${n.auteurNom} a rejoint « ${n.evenementTitre} »`;
+  const photos = (n.nombre ?? 1) > 1 ? `${n.nombre} photos` : 'une photo';
+  return `${n.auteurNom} a envoyé ${photos} dans « ${n.evenementTitre} »`;
+}
+
+/** Regroupe les notifications consécutives de même type, même auteur, même événement et même état lu. */
+function regrouper(liste: Notification[]): GroupeNotifications[] {
+  const groupes: GroupeNotifications[] = [];
+  for (const n of liste) {
+    const dernier = groupes[groupes.length - 1];
+    if (
+      dernier && dernier.type === n.type && dernier.evenementId === n.evenementId
+      && dernier.auteurUid === n.auteurUid && dernier.lue === n.lue
+    ) {
+      dernier.nombre += 1;
+      continue;
+    }
+    groupes.push({
+      id: n.id, type: n.type, auteurUid: n.auteurUid, auteurNom: n.auteurNom, evenementId: n.evenementId,
+      evenementTitre: n.evenementTitre, creeLe: n.creeLe, lue: n.lue, nombre: 1,
+    });
+  }
+  return groupes;
 }
 
 /**
@@ -42,10 +77,11 @@ export function arreterNotifications() {
 
 export function useNotifications() {
   const nonLues = computed(() => notifications.value.filter((n) => !n.lue));
+  const groupes = computed(() => regrouper(notifications.value));
 
   async function toutMarquerLu() {
     await marquerLues(nonLues.value.map((n) => n.id));
   }
 
-  return { notifications, nonLues, toutMarquerLu };
+  return { notifications, groupes, nonLues, toutMarquerLu };
 }

@@ -14,6 +14,8 @@
 /* Carte d'information : bordure, pas d'ombre dure (rien à cliquer sur la carte elle-même) */
 .connexion__carte { box-shadow: none; }
 
-.connexion__form { margin-top: var(--space-6); }
+.connexion__titre { margin: 0; }
+.connexion__aide { margin: var(--space-1) 0 0; font-size: var(--text-sm); }
+.connexion__form { margin-top: var(--space-4); }
 .connexion__form ion-button { margin: 0; }
 .connexion__oubli { justify-self: center; }

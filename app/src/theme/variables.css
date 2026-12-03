@@ -19,13 +19,14 @@
 
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
+  --text-md: 0.9375rem; /* 15px : valeurs d'information, boutons */
   --text-base: 1rem;
   --text-lg: 1.125rem;
   /* Échelle fluide, pensée téléphone d'abord : min à 360px, plafond vers 1280px */
-  --text-xl: clamp(1.125rem, 1rem + 0.5vw, 1.25rem);    /* 18 → 20px */
-  --text-2xl: clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem);  /* 20 → 24px */
-  --text-3xl: clamp(1.5rem, 1.25rem + 1.25vw, 2rem);    /* 24 → 32px */
-  --text-4xl: clamp(1.75rem, 1.4rem + 1.75vw, 2.5rem);  /* 28 → 40px */
+  --text-xl: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);       /* 16 → 18px : titre de carte */
+  --text-2xl: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);      /* 18 → 22px : titre de section */
+  --text-3xl: clamp(1.375rem, 1.2rem + 0.75vw, 1.75rem);    /* 22 → 28px : titre de page */
+  --text-4xl: clamp(1.625rem, 1.35rem + 1.25vw, 2.25rem);   /* 26 → 36px : titre d'accueil */
 
   /* Espacements */
   --space-1: 4px;
