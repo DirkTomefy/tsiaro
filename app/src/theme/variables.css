@@ -13,6 +13,7 @@
   --color-focus: #e0559a;     /* anneau de focus, visible sur blanc et sur jaune */
   --color-danger: #c2341b;
   --color-line: rgba(20, 27, 77, 0.2);
+  --color-primary-soft: #d6e9bf;
 
   /* Typographie */
   --font-display: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;

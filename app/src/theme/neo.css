@@ -314,6 +314,19 @@ ion-button.button-small.button-outline {
   font-size: var(--text-sm);
 }
 
+ion-button.button-small,
+.nb-choix ion-checkbox { position: relative; }
+ion-button.button-small::before,
+.nb-choix ion-checkbox::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 44px;
+  transform: translateY(-50%);
+}
+
 @media (hover: hover) {
   ion-button.button-solid:hover,
   ion-button.button-outline:hover {
