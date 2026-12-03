@@ -68,15 +68,29 @@
             </div>
           </dl>
 
-          <!-- Détails : description libre, hors de la carte d'en-tête -->
-          <section v-if="evenement.description" class="detail__details">
-            <h2 class="nb-subtitle">Détails</h2>
-            <p class="detail__description">{{ evenement.description }}</p>
-          </section>
+          <!-- Détails repliable : description + statut de participation -->
+          <details
+            v-if="evenement.description || (!chargementParticipation && estParticipant)"
+            class="detail__details"
+            open
+          >
+            <summary class="detail__details-titre">
+              Détails
+              <ion-icon class="detail__details-fleche" :icon="caretDown" aria-hidden="true" />
+            </summary>
+            <div class="detail__details-corps">
+              <p v-if="evenement.description" class="detail__description">{{ evenement.description }}</p>
+              <p v-if="!chargementParticipation && estParticipant" class="detail__statut">
+                <ion-icon :icon="checkmarkCircleOutline" aria-hidden="true" />
+                <span v-if="estCreateur">Vous êtes l'organisateur et participant.</span>
+                <span v-else>Vous participez en tant que <strong>{{ monNom }}</strong>.</span>
+              </p>
+            </div>
+          </details>
 
-          <!-- Participation : bouton Participer pour un invité, statut pour un participant -->
-          <section v-if="!chargementParticipation" class="nb-section">
-            <div v-if="!estParticipant" class="detail__invitation">
+          <!-- Invitation : bouton Participer pour un invité -->
+          <section v-if="!chargementParticipation && !estParticipant" class="nb-section">
+            <div class="detail__invitation">
               <h2 class="nb-subtitle">Vous êtes invité !</h2>
               <p>Rejoignez l'événement pour envoyer vos photos et voir celles des autres.</p>
               <ion-button expand="block" @click="modalParticiper = true">
@@ -84,11 +98,6 @@
                 Participer
               </ion-button>
             </div>
-            <p v-else class="detail__statut">
-              <ion-icon :icon="checkmarkCircleOutline" aria-hidden="true" />
-              <span v-if="estCreateur">Vous êtes l'organisateur et participant.</span>
-              <span v-else>Vous participez en tant que <strong>{{ monNom }}</strong>.</span>
-            </p>
           </section>
 
           <!-- Inviter : QR code grand et centré (facile à scanner sur téléphone), actions dessous -->
@@ -148,6 +157,7 @@ import {
   alertCircleOutline, calendarOutline, checkmarkCircleOutline, copyOutline, createOutline,
   imagesOutline, locationOutline, personAddOutline, personCircleOutline, shareSocialOutline,
   trashOutline,
+  caretDown,
 } from 'ionicons/icons';
 import type { Timestamp } from 'firebase/firestore';
 import { useEvenement } from '@/composables/useEvenement';
