@@ -1,6 +1,7 @@
 import { computed, ref, watch, type Ref } from 'vue';
 import { auth } from '@/services/firebase';
 import { getMaParticipation, nomComplet, rejoindre } from '@/services/participants';
+import { notifierCreateur } from '@/services/notifications';
 import {
   lireIdentite, memoriserEvenementRejoint, memoriserIdentite, type Identite,
 } from '@/services/stockage';
@@ -46,6 +47,10 @@ export function useParticipation(evenementId: string, evenement: Ref<Evenement |
   async function participer(nom: string, prenom: string) {
     await rejoindre(evenementId, nom, prenom);
     await Promise.all([memoriserEvenementRejoint(evenementId), memoriserIdentite({ nom, prenom })]);
+    // Prévenir le créateur ; un échec ici ne doit pas annuler l'inscription déjà faite
+    if (evenement.value) {
+      notifierCreateur(evenement.value, 'participant', nomComplet({ nom, prenom })).catch((e) => console.error(e));
+    }
     estParticipant.value = true;
     monNom.value = nomComplet({ nom, prenom });
   }

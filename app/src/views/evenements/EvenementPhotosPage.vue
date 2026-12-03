@@ -50,15 +50,9 @@
             </template>
           </section>
 
-          <!-- Affichage : toutes les photos, ou regroupées par personne -->
-          <ion-segment v-model="vue" class="photos__filtre">
-            <ion-segment-button value="toutes"><ion-label>Toutes</ion-label></ion-segment-button>
-            <ion-segment-button value="personne"><ion-label>Par personne</ion-label></ion-segment-button>
-          </ion-segment>
+          <p v-if="chargementPhotos" class="nb-muted photos__info">Chargement des photos...</p>
 
-          <p v-if="chargementPhotos" class="nb-muted">Chargement des photos...</p>
-
-          <div v-else-if="!photos.length" class="nb-empty">
+          <div v-else-if="!photos.length" class="nb-empty photos__info">
             <div class="nb-icon-bubble" aria-hidden="true">
               <ion-icon :icon="imagesOutline" />
             </div>
@@ -66,14 +60,33 @@
             <p class="nb-muted">Les photos envoyées par les participants apparaîtront ici.</p>
           </div>
 
-          <GaleriePhotos v-else-if="vue === 'toutes'" :photos="photos" />
-
           <template v-else>
-            <section v-for="groupe in photosParPersonne" :key="groupe.auteurUid" class="photos__personne">
+            <!-- Choix des personnes affichées (cases à cocher) -->
+            <fieldset class="photos__filtre">
+              <legend class="photos__filtre-titre">Afficher les photos de</legend>
+              <ul class="nb-choix">
+                <li>
+                  <ion-checkbox label-placement="end" :checked="tousAffiches" @ion-change="basculerTous">
+                    Tous
+                  </ion-checkbox>
+                </li>
+                <li v-for="groupe in photosParPersonne" :key="groupe.auteurUid">
+                  <ion-checkbox label-placement="end" :checked="estAffiche(groupe.auteurUid)"
+                    @ion-change="basculer(groupe.auteurUid)">
+                    {{ prenom(groupe.auteurNom) }}
+                  </ion-checkbox>
+                </li>
+              </ul>
+            </fieldset>
+
+            <p v-if="!groupesAffiches.length" class="nb-muted photos__info">Cochez au moins une personne.</p>
+
+            <!-- Toujours regroupées par personne, avec le nombre de photos en badge -->
+            <section v-for="groupe in groupesAffiches" :key="groupe.auteurUid" class="photos__personne">
               <h2 class="photos__auteur">
                 <span class="photos__initiale" aria-hidden="true">{{ initiale(groupe.auteurNom) }}</span>
                 <span class="photos__auteur-nom">{{ groupe.auteurNom }}</span>
-                <span class="photos__nombre">
+                <span class="nb-badge nb-badge--primary photos__nombre">
                   {{ groupe.photos.length }} photo{{ groupe.photos.length > 1 ? 's' : '' }}
                 </span>
               </h2>
@@ -87,11 +100,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonButton, IonIcon,
-  IonContent, IonSegment, IonSegmentButton, IonLabel,
+  IonContent, IonCheckbox,
 } from '@ionic/vue';
 import {
   alertCircleOutline, cameraOutline, imageOutline, imagesOutline, personAddOutline,
@@ -107,10 +119,16 @@ const router = useRouter();
 
 const { evenement, chargement } = useEvenement(props.id);
 const { estParticipant, monNom, chargement: chargementParticipation } = useParticipation(props.id, evenement);
-const { photos, photosParPersonne, chargement: chargementPhotos } = usePhotos(props.id);
-const { envoiEnCours, ajouterPhoto } = useEnvoiPhoto(props.id, monNom);
+const {
+  photos, photosParPersonne, groupesAffiches, chargement: chargementPhotos,
+  estAffiche, tousAffiches, basculer, basculerTous,
+} = usePhotos(props.id);
+const { envoiEnCours, ajouterPhoto } = useEnvoiPhoto(evenement, monNom);
 
-const vue = ref<'toutes' | 'personne'>('toutes');
+/** Prénom seul dans le filtre (« Jean Rakoto » → « Jean ») : pilules courtes, pas de débordement. */
+function prenom(nom: string): string {
+  return nom.trim().split(/\s+/)[0] || nom;
+}
 
 function initiale(nom: string): string {
   return nom.trim().charAt(0).toUpperCase() || '?';

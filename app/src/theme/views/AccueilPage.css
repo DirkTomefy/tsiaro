@@ -108,29 +108,15 @@
 
 .accueil__liste { gap: var(--space-6); }
 
-.accueil__filtre {
-  margin: var(--space-4) 0;
-  border: var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--color-background);
-  --background: var(--color-background);
-}
-.accueil__filtre ion-segment-button {
-  --color: var(--color-text);
-  --color-checked: var(--color-text);
-  --background-checked: var(--color-primary);
-  --indicator-height: 0;
-  --border-radius: var(--radius-pill);
-  --padding-start: var(--space-1);
-  --padding-end: var(--space-1);
-  min-width: 0;
-  min-height: 40px;
-  margin: 3px;
-  font-size: var(--text-sm);
-  font-weight: 700;
-  text-transform: none;
-  letter-spacing: 0;
-}
+/* Menus de filtre (style commun .nb-segment dans neo.css) */
+.accueil__filtres { display: grid; gap: var(--space-2); margin: var(--space-4) 0; }
 .accueil__vide { margin-top: var(--space-4); text-align: center; }
 
 .accueil__carte--terminee .accueil__date { background: var(--color-surface); }
+
+/* Pied de carte : type + « Invité » côte à côte, sans pousser le bouton Partager hors cadre */
+.accueil__etiquettes { display: flex; flex-wrap: wrap; gap: var(--space-1); min-width: 0; }
+
+/* Cloche des notifications : la pastille se pose sur le coin haut droit de l'icône */
+.accueil__cloche { position: relative; }
+.accueil__cloche-pastille { position: absolute; top: 2px; right: 0; }

@@ -1,0 +1,19 @@
+.connexion {
+  display: grid;
+  align-content: center;
+  gap: var(--space-6);
+  min-height: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+.connexion__entete { text-align: center; }
+.connexion__entete .nb-title { margin: var(--space-2) 0; }
+.connexion__logo { width: 64px; height: 64px; }
+
+/* Carte d'information : bordure, pas d'ombre dure (rien à cliquer sur la carte elle-même) */
+.connexion__carte { box-shadow: none; }
+
+.connexion__form { margin-top: var(--space-6); }
+.connexion__form ion-button { margin: 0; }
+.connexion__oubli { justify-self: center; }

@@ -36,5 +36,31 @@ export function usePhotos(evenementId: string) {
     return [...groupes.values()].sort((a, b) => a.auteurNom.localeCompare(b.auteurNom, 'fr'));
   });
 
-  return { photos, photosParPersonne, chargement };
+  // Filtre « photos de qui » : on retient les personnes MASQUÉES, pour qu'un nouvel auteur
+  // soit affiché par défaut sans rien cocher.
+  const masques = ref<Set<string>>(new Set());
+
+  const estAffiche = (auteurUid: string) => !masques.value.has(auteurUid);
+  const tousAffiches = computed(() => photosParPersonne.value.every((g) => estAffiche(g.auteurUid)));
+
+  function basculer(auteurUid: string) {
+    const suivant = new Set(masques.value);
+    if (suivant.has(auteurUid)) suivant.delete(auteurUid);
+    else suivant.add(auteurUid);
+    masques.value = suivant;
+  }
+
+  /** Case « Tous » : tout afficher, ou tout masquer si tout était déjà affiché. */
+  function basculerTous() {
+    masques.value = tousAffiches.value
+      ? new Set(photosParPersonne.value.map((g) => g.auteurUid))
+      : new Set();
+  }
+
+  const groupesAffiches = computed(() => photosParPersonne.value.filter((g) => estAffiche(g.auteurUid)));
+
+  return {
+    photos, photosParPersonne, groupesAffiches, chargement,
+    estAffiche, tousAffiches, basculer, basculerTous,
+  };
 }

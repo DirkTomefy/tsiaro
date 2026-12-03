@@ -2,6 +2,7 @@ import {
   collection,
   doc,
   getDoc,
+  getDocs,
   onSnapshot,
   query,
   serverTimestamp,
@@ -13,6 +14,7 @@ import {
 } from "firebase/firestore";
 import { auth, DB } from "@/services/firebase";
 import type { Evenement, NouvelleEvenement } from "@/types/tsiaro";
+import { supprimerNotificationsEvenement } from "@/services/notifications";
 const COLLECTION = "evenements";
 
 type EvenementFirestore = Omit<Evenement, "id">;
@@ -61,6 +63,26 @@ export async function modifierEvenement(id: string, data: NouvelleEvenement): Pr
   await updateDoc(doc(DB, COLLECTION, id), champsEvenement(data));
 }
 
+
+/**
+ * Supprime un événement. Réservé au créateur (vérifié aussi par firestore.rules).
+ * Firestore ne supprime pas les sous-collections avec le document : on efface d'abord
+ * les photos et les participants, par lots de 400 (un batch accepte 500 écritures max).
+ */
+export async function supprimerEvenement(id: string): Promise<void> {
+  for (const sousCollection of ["photos", "participants"]) {
+    const snap = await getDocs(collection(DB, COLLECTION, id, sousCollection));
+    for (let i = 0; i < snap.docs.length; i += 400) {
+      const batch = writeBatch(DB);
+      snap.docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref));
+      await batch.commit();
+    }
+  }
+  await supprimerNotificationsEvenement(id);
+  const batch = writeBatch(DB);
+  batch.delete(doc(DB, COLLECTION, id));
+  await batch.commit();
+}
 
 export async function getEvenement(id: string): Promise<Evenement | null> {
   const snap = await getDoc(doc(DB, COLLECTION, id));

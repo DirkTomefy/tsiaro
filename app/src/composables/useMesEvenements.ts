@@ -8,6 +8,7 @@ import type { Evenement } from '@/types/tsiaro';
 import { joursAvant } from '@/utils/date';
 
 export type FiltreEvenements = 'tous' | 'a-venir' | 'termines';
+export type FiltreRole = 'tous' | 'moi' | 'invite';
 
 export function useMesEvenements() {
   const crees = ref<Evenement[]>([]); // temps réel (Firestore)
@@ -47,9 +48,21 @@ export function useMesEvenements() {
   });
 
   
-  const aVenir = computed(() => evenements.value.filter((e) => joursAvant(e.date.toDate()) >= 0));
+  /** true si l'utilisateur a créé l'événement (sinon il y est invité). */
+  const estAMoi = (e: Evenement) => e.createurUid === auth.currentUser?.uid;
+
+  // 1er filtre : rôle (à moi / où je suis invité / tous)
+  const filtreRole = ref<FiltreRole>('tous');
+  const parRole = computed(() => {
+    if (filtreRole.value === 'moi') return evenements.value.filter(estAMoi);
+    if (filtreRole.value === 'invite') return evenements.value.filter((e) => !estAMoi(e));
+    return evenements.value;
+  });
+
+  // 2e filtre : date (à venir / terminés / tous), appliqué sur le résultat du 1er
+  const aVenir = computed(() => parRole.value.filter((e) => joursAvant(e.date.toDate()) >= 0));
   const termines = computed(() =>
-    evenements.value.filter((e) => joursAvant(e.date.toDate()) < 0).reverse()
+    parRole.value.filter((e) => joursAvant(e.date.toDate()) < 0).reverse()
   );
 
   const filtre = ref<FiltreEvenements>('tous');
@@ -61,5 +74,5 @@ export function useMesEvenements() {
 
   const estTermine = (e: Evenement) => joursAvant(e.date.toDate()) < 0;
 
-  return { evenements, evenementsFiltres, filtre, estTermine, chargement };
+  return { evenements, evenementsFiltres, filtre, filtreRole, estAMoi, estTermine, chargement };
 }

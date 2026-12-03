@@ -1,0 +1,59 @@
+.notifs {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Ligne cliquable : bordure + petite ombre dure (comme les autres éléments cliquables) */
+.notifs__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+  box-shadow: var(--shadow-hard-sm);
+  font: inherit;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
+}
+.notifs__item:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--color-border); }
+.notifs__item:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
+.notifs__item--non-lue { background: var(--color-surface); }
+.notifs__item--non-lue .notifs__message { font-weight: 800; }
+
+/* Icône du type : vert = quelqu'un a rejoint, rose = nouvelle photo */
+.notifs__icone {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: var(--border);
+  border-radius: 50%;
+  font-size: 20px;
+}
+.notifs__icone--participant { background: var(--color-primary); }
+.notifs__icone--photo { background: var(--color-accent); }
+
+.notifs__texte { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.notifs__message { font-size: var(--text-sm); font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.notifs__date { font-size: var(--text-xs); color: var(--color-muted); }
+
+.notifs__point {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-danger);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notifs__item { transition: none; }
+}

@@ -21,3 +21,15 @@ export function compteARebours(date: Date): string {
   if (jours > 1) return `Dans ${jours} jours`;
   return 'Terminé';
 }
+
+/** Temps écoulé court : « à l'instant », « il y a 5 min », « il y a 3 h », « il y a 2 j », sinon la date. */
+export function ilYa(date: Date): string {
+  const minutes = Math.floor((Date.now() - date.getTime()) / 60_000);
+  if (minutes < 1) return "à l'instant";
+  if (minutes < 60) return `il y a ${minutes} min`;
+  const heures = Math.floor(minutes / 60);
+  if (heures < 24) return `il y a ${heures} h`;
+  const jours = Math.floor(heures / 24);
+  if (jours < 7) return `il y a ${jours} j`;
+  return date.toLocaleDateString('fr-FR', { dateStyle: 'medium' });
+}

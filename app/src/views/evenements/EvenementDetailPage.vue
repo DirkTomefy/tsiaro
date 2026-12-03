@@ -41,11 +41,17 @@
               Organisé par <strong>{{ evenement.createurNom }}</strong>
             </p>
             <p v-if="evenement.description" class="detail__description">{{ evenement.description }}</p>
-            <!-- Modification réservée au créateur -->
-            <ion-button v-if="estCreateur" class="detail__modifier" fill="outline" size="small" @click="modifier">
-              <ion-icon slot="start" :icon="createOutline" />
-              Modifier
-            </ion-button>
+            <!-- Modification et suppression réservées au créateur -->
+            <div v-if="estCreateur" class="detail__gestion">
+              <ion-button fill="outline" size="small" @click="modifier">
+                <ion-icon slot="start" :icon="createOutline" />
+                Modifier
+              </ion-button>
+              <ion-button class="detail__supprimer" fill="outline" size="small" @click="onSupprimer">
+                <ion-icon slot="start" :icon="trashOutline" />
+                Supprimer
+              </ion-button>
+            </div>
           </section>
 
           <dl class="detail__infos">
@@ -136,11 +142,13 @@ import {
 import {
   alertCircleOutline, calendarOutline, checkmarkCircleOutline, copyOutline, createOutline,
   imagesOutline, locationOutline, personAddOutline, personCircleOutline, shareSocialOutline,
+  trashOutline,
 } from 'ionicons/icons';
 import type { Timestamp } from 'firebase/firestore';
 import { useEvenement } from '@/composables/useEvenement';
 import { usePartage } from '@/composables/usePartage';
 import { useParticipation } from '@/composables/useParticipation';
+import { useSuppressionEvenement } from '@/composables/useSuppressionEvenement';
 import ModalParticiper from '@/components/ModalParticiper.vue';
 import { afficherAlerte } from '@/utils/alerte';
 import { TYPEEVENEMENTS, type TypeEvenement } from '@/types/tsiaro';
@@ -170,6 +178,13 @@ async function onParticiper(nom: string, prenom: string) {
   } finally {
     await loading.dismiss();
   }
+}
+
+const { supprimer } = useSuppressionEvenement(props.id);
+
+async function onSupprimer() {
+  if (!evenement.value) return;
+  if (await supprimer(evenement.value.titre)) router.replace('/accueil');
 }
 
 function modifier() {

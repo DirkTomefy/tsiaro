@@ -9,6 +9,16 @@
           </span>
         </ion-title>
         <ion-buttons slot="end">
+          <ion-button aria-label="Se déconnecter" @click="seDeconnecter">
+            <ion-icon slot="icon-only" :icon="logOutOutline" />
+          </ion-button>
+          <!-- Cloche : accès aux notifications depuis le haut, avec le nombre de non lues -->
+          <ion-button class="accueil__cloche" aria-label="Notifications" @click="router.push({ name: 'notifications' })">
+            <ion-icon slot="icon-only" :icon="notificationsOutline" />
+            <ion-badge v-if="nonLues.length" class="nb-pastille accueil__cloche-pastille">
+              {{ nonLues.length > 9 ? '9+' : nonLues.length }}
+            </ion-badge>
+          </ion-button>
           <ion-button @click="goToCreate">
             <ion-icon slot="start" :icon="addOutline" />
             Créer
@@ -35,16 +45,23 @@
 
           <p v-if="chargement" class="nb-muted">Chargement...</p>
 
-          <!-- Filtre : Tous / À venir / Terminés -->
+          <!-- Deux menus : rôle (à moi / invité) puis date (à venir / terminés) -->
           <template v-else-if="evenements.length">
-            <ion-segment v-model="filtre" class="accueil__filtre">
-              <ion-segment-button v-for="f in FILTRES" :key="f.valeur" :value="f.valeur">
-                <ion-label>{{ f.label }}</ion-label>
-              </ion-segment-button>
-            </ion-segment>
+            <div class="accueil__filtres">
+              <ion-segment v-model="filtreRole" class="nb-segment" aria-label="Filtrer par rôle">
+                <ion-segment-button v-for="f in FILTRES_ROLE" :key="f.valeur" :value="f.valeur">
+                  <ion-label>{{ f.label }}</ion-label>
+                </ion-segment-button>
+              </ion-segment>
+              <ion-segment v-model="filtre" class="nb-segment nb-segment--secondaire" aria-label="Filtrer par date">
+                <ion-segment-button v-for="f in FILTRES" :key="f.valeur" :value="f.valeur">
+                  <ion-label>{{ f.label }}</ion-label>
+                </ion-segment-button>
+              </ion-segment>
+            </div>
 
             <p v-if="!evenementsFiltres.length" class="nb-muted accueil__vide">
-              {{ filtre === 'a-venir' ? 'Aucun événement à venir.' : 'Aucun événement terminé.' }}
+              Aucun événement pour ces filtres.
             </p>
 
             <ul v-else class="nb-list accueil__liste">
@@ -77,7 +94,10 @@
                   <ion-icon class="accueil__chevron" :icon="chevronForwardOutline" aria-hidden="true" />
                 </button>
                 <div class="accueil__pied">
-                  <span class="nb-badge nb-badge--accent">{{ libelleType(evt.type) }}</span>
+                  <span class="accueil__etiquettes">
+                    <span class="nb-badge nb-badge--accent">{{ libelleType(evt.type) }}</span>
+                    <span v-if="!estAMoi(evt)" class="nb-badge">Invité</span>
+                  </span>
                   <ion-button
                     fill="outline"
                     size="small"
@@ -110,21 +130,29 @@
 import { useRouter } from 'vue-router';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton,
-  IonIcon, IonContent, IonSegment, IonSegmentButton, IonLabel,
+  IonIcon, IonContent, IonSegment, IonSegmentButton, IonLabel, IonBadge,
 } from '@ionic/vue';
 import {
   addOutline, arrowForwardOutline, calendarOutline, chevronForwardOutline, locationOutline,
-  shareSocialOutline, timeOutline,
+  logOutOutline, notificationsOutline, shareSocialOutline, timeOutline,
 } from 'ionicons/icons';
 import type { Timestamp } from 'firebase/firestore';
 import { useMesEvenements } from '@/composables/useMesEvenements';
 import { useCopieLien } from '@/composables/usePartage';
+import { useNotifications } from '@/composables/useNotifications';
+import { seDeconnecter } from '@/composables/useConnexion';
 import { TYPEEVENEMENTS, type TypeEvenement } from '@/types/tsiaro';
 import { compteARebours } from '@/utils/date';
 
 const router = useRouter();
 
-const { evenements, evenementsFiltres, filtre, estTermine, chargement } = useMesEvenements();
+const { evenements, evenementsFiltres, filtre, filtreRole, estAMoi, estTermine, chargement } = useMesEvenements();
+
+const FILTRES_ROLE = [
+  { valeur: 'tous', label: 'Tous' },
+  { valeur: 'moi', label: 'À moi' },
+  { valeur: 'invite', label: 'Invité' },
+] as const;
 
 const FILTRES = [
   { valeur: 'tous', label: 'Tous' },
@@ -132,6 +160,7 @@ const FILTRES = [
   { valeur: 'termines', label: 'Terminés' },
 ] as const;
 const { copierLien } = useCopieLien();
+const { nonLues } = useNotifications();
 
 function goToCreate() {
   router.push({ name: 'evenement-nouveau' });

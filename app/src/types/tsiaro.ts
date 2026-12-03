@@ -53,6 +53,21 @@ export interface PhotosDePersonne {
   photos: Photo[];
 }
 
+export type TypeNotification = 'participant' | 'photo';
+
+/** Notification pour le créateur : quelqu'un a rejoint son événement ou envoyé une photo. */
+export interface Notification {
+  id: string; // id du document Firestore (pas stocké dans le document)
+  destinataireUid: string; // le créateur de l'événement
+  evenementId: string;
+  evenementTitre: string; // dupliqué exprès : la liste s'affiche sans relire chaque événement
+  type: TypeNotification;
+  auteurUid: string;
+  auteurNom: string;
+  creeLe: Timestamp;
+  lue: boolean;
+}
+
 export interface ErreurFormulaire {
   value: Partial<Record<keyof NouvelleEvenement, string>>;
   url?: string;

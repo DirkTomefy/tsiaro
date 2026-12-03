@@ -3,8 +3,9 @@ import { createApp } from 'vue';
 import { IonicVue } from '@ionic/vue';
 import App from './App.vue';
 import router from './router';
-import { connexionAnonyme } from './services/auth';
+import { suivreUtilisateur } from './services/auth';
 import { defineCustomElements } from '@ionic/pwa-elements/loader';
+import { arreterNotifications, demarrerNotifications } from './composables/useNotifications';
 // import { restaurerPanier } from '@/composables/usePanier';
 // import { restaurerFavoris } from '@/composables/useFavoris';
 
@@ -36,16 +37,16 @@ const app = createApp(App)
   .use(IonicVue)
   .use(router);
 
-Promise.all([
-  router.isReady(),
-  connexionAnonyme(),
-  // restaurerPanier(),
-  // restaurerFavoris(),
-])
-  .then(([, user]) => {
-    console.log('uid :', user.uid);
-    app.mount('#app');
-  })
+// Notifications du compte connecté : démarrées à la connexion, coupées à la déconnexion
+suivreUtilisateur((user) => {
+  if (user) demarrerNotifications(user.uid); // le créateur est prévenu même hors de la page de l'événement
+  else arreterNotifications();
+});
+
+// La garde du router attend que Firebase ait relu la session : pas d'écran « connecté » qui clignote
+router
+  .isReady()
+  .then(() => app.mount('#app'))
   .catch((err) => {
     console.error('Erreur au démarrage :', err);
-});
+  });

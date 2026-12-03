@@ -1,11 +1,12 @@
 import { toastController } from '@ionic/vue';
-import { alertCircleOutline, checkmarkCircleOutline } from 'ionicons/icons';
+import { alertCircleOutline, checkmarkCircleOutline, notificationsOutline } from 'ionicons/icons';
 
-export type TypeAlerte = 'succes' | 'erreur';
+export type TypeAlerte = 'succes' | 'erreur' | 'info';
 
 const ICONES: Record<TypeAlerte, string> = {
   succes: checkmarkCircleOutline,
   erreur: alertCircleOutline,
+  info: notificationsOutline,
 };
 
 export async function afficherAlerte(message: string, type: TypeAlerte, duree = 2500) {

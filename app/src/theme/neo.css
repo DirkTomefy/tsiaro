@@ -371,6 +371,83 @@ ion-toast {
 ion-toast::part(icon) { font-size: 22px; }
 ion-toast.nb-alerte--succes { --background: var(--color-primary); --color: var(--color-text); }
 ion-toast.nb-alerte--erreur { --background: var(--color-danger); --color: #ffffff; }
+ion-toast.nb-alerte--info { --background: var(--color-secondary); --color: var(--color-text); }
+
+/* ============ Ionic : boîte de confirmation (alertController) ============ */
+ion-alert.nb-confirmation .alert-wrapper {
+  border: var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-hard);
+}
+ion-alert.nb-confirmation .alert-title { font-family: var(--font-display); color: var(--color-text); }
+ion-alert.nb-confirmation .alert-button { font-weight: 700; color: var(--color-text); }
+ion-alert.nb-confirmation .alert-button.nb-confirmation__danger { color: var(--color-danger); }
+
+/* ============ Menus de filtre (ion-segment) ============ */
+/* Pilule à bordure, option active en vert. Taille compacte : lisible sans prendre trop de place */
+.nb-segment {
+  border: var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--color-background);
+  --background: var(--color-background);
+}
+.nb-segment ion-segment-button {
+  --color: var(--color-text);
+  --color-checked: var(--color-text);
+  --background-checked: var(--color-primary);
+  --indicator-height: 0;
+  --border-radius: var(--radius-pill);
+  --padding-start: var(--space-1);
+  --padding-end: var(--space-1);
+  min-width: 0;
+  min-height: 36px;
+  margin: 3px;
+  font-size: var(--text-sm);
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* Variante secondaire (2e menu sous le premier) : option active en rose, plus discrète */
+.nb-segment--secondaire ion-segment-button { --background-checked: var(--color-accent); min-height: 32px; }
+
+/* ============ Cases à cocher en pilule (choix multiples) ============ */
+.nb-choix {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nb-choix ion-checkbox {
+  --size: 18px;
+  --checkbox-background-checked: var(--color-text);
+  --border-color: var(--color-border);
+  --border-color-checked: var(--color-text);
+  --checkmark-color: var(--color-background);
+  max-width: 100%;
+  padding: 6px var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--color-background);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+.nb-choix ion-checkbox.checkbox-checked { background: var(--color-primary); }
+
+/* Pastille de compteur (onglets, cloche) */
+.nb-pastille {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-pill);
+  --background: var(--color-accent);
+  --color: var(--color-text);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  line-height: 14px;
+}
 
 /* ============ Accessibilité ============ */
 @media (prefers-reduced-motion: reduce) {

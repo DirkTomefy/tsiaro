@@ -8,6 +8,10 @@
         <ion-tab-button v-for="onglet in ONGLETS" :key="onglet.tab" :tab="onglet.tab" :href="onglet.href">
           <ion-icon :icon="onglet.icone" />
           <ion-label>{{ onglet.label }}</ion-label>
+          <!-- Nombre de notifications non lues sur l'onglet Notifications -->
+          <ion-badge v-if="onglet.tab === 'notifications' && nonLues.length" class="nb-pastille">
+            {{ nonLues.length > 9 ? '9+' : nonLues.length }}
+          </ion-badge>
         </ion-tab-button>
       </ion-tab-bar>
     </ion-tabs>
@@ -23,11 +27,16 @@ import {
   IonTabButton,
   IonIcon,
   IonLabel,
+  IonBadge,
 } from '@ionic/vue';
-import { homeOutline, addCircleOutline } from 'ionicons/icons';
+import { homeOutline, addCircleOutline, notificationsOutline } from 'ionicons/icons';
+import { useNotifications } from '@/composables/useNotifications';
+
+const { nonLues } = useNotifications();
 
 const ONGLETS = [
   { tab: 'accueil', href: '/accueil', label: 'Accueil', icone: homeOutline },
   { tab: 'nouveau', href: '/evenements/nouveau', label: 'Créer', icone: addCircleOutline },
+  { tab: 'notifications', href: '/notifications', label: 'Notifications', icone: notificationsOutline },
 ] as const;
 </script>

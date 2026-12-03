@@ -4,8 +4,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Connecté avec un compte email (la connexion anonyme n'est plus acceptée)
     function connecte() {
-      return request.auth != null;
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider != 'anonymous';
+    }
+
+    function estCreateur(evenementId) {
+      return get(/databases/$(database)/documents/evenements/$(evenementId)).data.createurUid == request.auth.uid;
     }
 
     function estParticipant(evenementId) {
@@ -13,7 +19,7 @@ service cloud.firestore {
     }
 
     match /evenements/{evenementId} {
-      // Toute personne qui a le lien (connectée en anonyme) peut lire l'événement
+      // Toute personne connectée qui a le lien peut lire l'événement
       allow read: if connecte();
       // Créer : le createurUid doit être le sien
       allow create: if connecte() && request.resource.data.createurUid == request.auth.uid;
@@ -27,7 +33,8 @@ service cloud.firestore {
       match /participants/{uid} {
         allow read: if connecte();
         allow create, update: if connecte() && uid == request.auth.uid;
-        allow delete: if false;
+        // Le créateur efface les participants quand il supprime l'événement
+        allow delete: if connecte() && estCreateur(evenementId);
       }
 
       // Photos : seuls les participants envoient, sous leur propre uid, < 900 000 caractères
@@ -39,8 +46,22 @@ service cloud.firestore {
           && request.resource.data.image is string
           && request.resource.data.image.size() < 900000;
         allow update: if false;
-        allow delete: if connecte() && resource.data.auteurUid == request.auth.uid;
+        // L'auteur, ou le créateur (suppression de l'événement)
+        allow delete: if connecte()
+          && (resource.data.auteurUid == request.auth.uid || estCreateur(evenementId));
       }
+    }
+
+    // Notifications : écrites par celui qui agit, lues / marquées lues / supprimées par le destinataire
+    match /notifications/{notificationId} {
+      allow create: if connecte()
+        && request.resource.data.auteurUid == request.auth.uid
+        && request.resource.data.lue == false;
+      allow read, delete: if connecte() && resource.data.destinataireUid == request.auth.uid;
+      // Seul le champ « lue » peut changer
+      allow update: if connecte()
+        && resource.data.destinataireUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lue']);
     }
   }
 }
