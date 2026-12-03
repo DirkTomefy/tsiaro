@@ -46,4 +46,30 @@
   max-height: 75vh;
   border-radius: var(--radius-sm);
 }
-.galerie__legende { margin: 0; color: var(--color-background); font-size: var(--text-sm); }
+
+/* Précédent / suivant : boutons ronds crème, contour + ombre dure */
+.galerie__nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+}
+.galerie__fleche {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: var(--border-width) solid var(--color-background);
+  border-radius: 50%;
+  background: var(--color-secondary);
+  box-shadow: 3px 3px 0 var(--color-accent);
+  color: var(--color-text);
+  font-size: 24px;
+  cursor: pointer;
+  transition: transform var(--duration) var(--ease);
+}
+.galerie__fleche:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: none; }
+.galerie__fleche:focus-visible { outline: var(--focus-ring); outline-offset: 3px; }
+.galerie__fleche:disabled { opacity: 0.35; box-shadow: none; cursor: default; }
+@media (prefers-reduced-motion: reduce) { .galerie__fleche { transition: none; } }
