@@ -30,7 +30,7 @@
 
         <template v-else>
           <!-- Carte d'en-tête : tout ce qui décrit l'événement -->
-          <section class="nb-card nb-hero detail__entete">
+          <section class="nb-card detail__entete">
             <div class="detail__badges">
               <span class="nb-badge nb-badge--accent">{{ libelleType(evenement.type) }}</span>
               <span class="nb-badge nb-badge--primary">{{ compteARebours(evenement.date.toDate()) }}</span>

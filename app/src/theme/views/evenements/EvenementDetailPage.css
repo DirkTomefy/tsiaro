@@ -16,12 +16,16 @@
 .detail__badges {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
-  margin-bottom: var(--space-4);
+  margin-bottom: var(--space-3);
 }
 
-/* Le titre ne passe pas sous le cercle décoratif de .nb-hero */
-.nb-hero .nb-title { padding-right: 72px; }
+.detail__entete { padding: var(--space-4); }
+.detail__entete .nb-title { margin-bottom: var(--space-2); overflow-wrap: anywhere; }
+@media (min-width: 600px) {
+  .detail__entete { padding: var(--space-6); }
+}
 
 .detail__orga {
   display: inline-flex;
@@ -38,18 +42,19 @@
 
 .detail__infos {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  margin: var(--space-6) 0 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--border-width);
+  margin: var(--space-4) 0 0;
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
+  background: var(--color-border);
   overflow: hidden; /* les fonds colorés suivent l'arrondi */
 }
 
 .detail__info {
   min-width: 0;
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-4);
 }
-.detail__info + .detail__info { border-left: var(--border-width) solid var(--color-border); }
 
 /* Une couleur par information, pour les repérer d'un coup d'œil */
 .detail__info--date { background: var(--color-secondary); }
@@ -74,7 +79,7 @@
 }
 
 .detail__valeur {
-  margin: var(--space-2) 0 0;
+  margin: var(--space-1) 0 0;
   font-size: var(--text-md);
   font-weight: 700;
   line-height: 1.35;
@@ -85,13 +90,13 @@
 
 .nb-section > .nb-subtitle { margin-bottom: var(--space-4); }
 
-/* Bloc Détails repliable : carte crème, contour + ombre dure, coins doux */
+/* Bloc Détails repliable : carte blanche, contour + petite ombre dure, coins doux */
 .detail__details {
-  margin-top: var(--space-6);
+  margin-top: var(--space-4);
   border: var(--border);
   border-radius: var(--radius-md);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-hard);
+  background: var(--color-background);
+  box-shadow: var(--shadow-hard-sm);
   overflow: hidden;
 }
 .detail__details-titre {
@@ -101,7 +106,7 @@
   min-height: 44px;
   padding: var(--space-3) var(--space-4);
   font-family: var(--font-display);
-  font-size: var(--text-xl);
+  font-size: var(--text-lg);
   font-weight: 700;
   letter-spacing: -0.02em;
   color: var(--color-text);
@@ -120,7 +125,7 @@
 }
 .detail__details-titre::-webkit-details-marker { display: none; }
 .detail__details-titre:focus-visible { outline: var(--focus-ring); outline-offset: -4px; }
-.detail__details[open] .detail__details-titre { border-bottom: var(--border); }
+.detail__details[open] .detail__details-titre { border-bottom: 1.5px solid var(--color-line); }
 /* Flèche : pointe vers le bas ouvert, vers la droite fermé */
 .detail__details-fleche { margin-left: auto; font-size: 20px; transition: transform var(--duration) var(--ease); }
 .detail__details:not([open]) .detail__details-fleche { transform: rotate(-90deg); }
@@ -129,7 +134,7 @@
 .detail__details-corps { padding: 0 var(--space-4); }
 .detail__details-corps > * { padding: var(--space-3) 0; }
 /* Trait fin entre la description et le statut */
-.detail__details-corps > * + * { border-top: 1.5px solid var(--color-border); }
+.detail__details-corps > * + * { border-top: 1.5px solid var(--color-line); }
 
 .detail__description {
   margin: 0;
@@ -144,17 +149,36 @@
 .detail__partage {
   display: grid;
   justify-items: center;
-  gap: var(--space-4);
-  padding: var(--space-6) var(--space-4);
+  gap: var(--space-3);
+  padding: var(--space-4);
   border: var(--border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   text-align: center;
 }
-/* 260px : assez grand pour un scan à ~30-40 cm, sans dépasser un écran de 360px */
+.detail__partage .nb-muted {
+  max-width: 32ch;
+  font-size: var(--text-md);
+  color: var(--color-text);
+  text-wrap: balance;
+}
+@media (min-width: 520px) {
+  .detail__partage {
+    grid-template-columns: 220px minmax(0, 1fr);
+    justify-items: start;
+    align-items: center;
+    column-gap: var(--space-6);
+    padding: var(--space-6);
+    text-align: left;
+  }
+  .detail__qr { grid-row: span 2; }
+  .detail__partage .nb-muted { align-self: end; }
+  .detail__actions { align-self: start; justify-content: flex-start; }
+}
+/* 220px : assez grand pour un scan à ~30-40 cm, sans dépasser un écran de 360px */
 .detail__qr {
   display: block;
-  width: min(260px, 100%);
+  width: min(220px, 100%);
   height: auto;
   aspect-ratio: 1;
   border-radius: var(--radius-sm);
@@ -167,18 +191,25 @@
   gap: var(--space-3);
   width: 100%;
 }
-.detail__actions ion-button { flex: 1 1 140px; margin: 0; }
-
-/* Boutons Modifier / Supprimer (créateur) : deux colonnes égales, séparées du texte par un pointillé */
-.detail__gestion {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-  margin-top: var(--space-4);
-  padding-top: var(--space-4);
-  border-top: var(--border-width) dashed var(--color-border);
+.detail__actions ion-button {
+  flex: 1 1 140px;
+  max-width: 220px;
+  margin: 0;
+  white-space: nowrap;
+  --padding-start: var(--space-4);
+  --padding-end: var(--space-4);
 }
-.detail__gestion ion-button { width: 100%; margin: 0; }
+
+/* Boutons Modifier / Supprimer (créateur) : compacts côte à côte, séparés du texte par un pointillé */
+.detail__gestion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1.5px dashed var(--color-line);
+}
+.detail__gestion ion-button { margin: 0; }
 /* Sélecteurs ion-button.button-outline : plus spécifiques que le style global de neo.css */
 /* Modifier : action principale de gestion, fond violet */
 ion-button.detail__modifier.button-outline { --background: var(--color-secondary); }

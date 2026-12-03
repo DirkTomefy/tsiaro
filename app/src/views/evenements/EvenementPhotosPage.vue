@@ -10,7 +10,7 @@
     </ion-header>
 
     <ion-content :fullscreen="true" class="ion-padding">
-      <div class="nb-container">
+      <div class="nb-container photos__conteneur">
         <p v-if="chargement" class="nb-muted">Chargement...</p>
 
         <div v-else-if="!evenement" class="nb-empty">
@@ -86,7 +86,7 @@
               <h2 class="photos__auteur">
                 <span class="photos__initiale" aria-hidden="true">{{ initiale(groupe.auteurNom) }}</span>
                 <span class="photos__auteur-nom">{{ groupe.auteurNom }}</span>
-                <span class="nb-badge nb-badge--primary photos__nombre">
+                <span class="nb-badge nb-badge--sm photos__nombre">
                   {{ groupe.photos.length }} photo{{ groupe.photos.length > 1 ? 's' : '' }}
                 </span>
               </h2>

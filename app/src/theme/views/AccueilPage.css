@@ -6,12 +6,13 @@
 .accueil__carte {
   overflow: hidden;
   padding: 0;
+  box-shadow: var(--shadow-hard-md);
   transition: transform var(--duration) var(--ease), box-shadow var(--duration) var(--ease);
 }
 @media (hover: hover) {
   .accueil__carte:has(.accueil__ouvrir:hover) {
     transform: translate(-1px, -1px);
-    box-shadow: var(--shadow-hard-lg);
+    box-shadow: var(--shadow-hard);
   }
 }
 .accueil__carte:has(.accueil__ouvrir:active) {
@@ -96,20 +97,27 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-2) var(--space-4);
-  border-top: var(--border-width) dashed var(--color-border);
-  background: var(--color-surface);
+  margin: 0 var(--space-4);
+  padding: var(--space-2) 0 var(--space-3);
+  border-top: 1.5px dashed var(--color-line);
 }
-.accueil__pied ion-button { margin: 0; }
+.accueil__pied ion-button {
+  margin: 0;
+  --border-width: 1.5px;
+  --box-shadow: none;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .accueil__carte { transition: none; }
 }
 
-.accueil__liste { gap: var(--space-6); }
+.accueil__liste { gap: var(--space-4); }
 
 /* Menus de filtre (style commun .nb-segment dans neo.css) */
 .accueil__filtres { display: grid; gap: var(--space-2); margin: var(--space-4) 0; }
+@media (min-width: 600px) {
+  .accueil__filtres { grid-template-columns: 1fr 1fr; align-items: center; }
+}
 .accueil__vide { margin-top: var(--space-4); text-align: center; }
 
 .accueil__carte--terminee .accueil__date { background: var(--color-surface); }
