@@ -30,6 +30,13 @@
   font-weight: 800;
   color: var(--color-text);
 }
+.photos__filtre-tous {
+  padding-right: var(--space-2);
+  border-right: 1.5px solid var(--color-line);
+}
+.photos__filtre .nb-choix li:not(.photos__filtre-tous) ion-checkbox.checkbox-checked {
+  background: var(--color-primary-soft);
+}
 .photos__info { margin-top: var(--space-6); }
 
 /* Vue « Par personne » : un bloc par auteur */
@@ -62,4 +69,24 @@
   margin-left: auto;
   font-family: var(--font-body);
   letter-spacing: 0.02em;
+}
+
+.photos__personne--solo {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-4);
+}
+.photos__personne--solo .photos__auteur {
+  grid-column: 2;
+  grid-row: 1;
+  flex-wrap: wrap;
+  row-gap: var(--space-1);
+  margin: 0;
+}
+.photos__personne--solo .photos__auteur-nom { flex: 1 1 calc(100% - 32px - var(--space-2)); }
+.photos__personne--solo .photos__nombre { margin-left: calc(32px + var(--space-2)); }
+.photos__personne--solo :deep(.galerie) { grid-column: 1; grid-row: 1; grid-template-columns: 1fr; }
+@media (min-width: 600px) {
+  .photos__personne--solo { grid-template-columns: 144px minmax(0, 1fr); }
 }

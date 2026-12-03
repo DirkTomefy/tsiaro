@@ -65,8 +65,9 @@
             <fieldset class="photos__filtre">
               <legend class="photos__filtre-titre">Afficher les photos de</legend>
               <ul class="nb-choix">
-                <li>
-                  <ion-checkbox label-placement="end" :checked="tousAffiches" @ion-change="basculerTous">
+                <li class="photos__filtre-tous">
+                  <ion-checkbox label-placement="end" :checked="tousAffiches"
+                    :indeterminate="!tousAffiches && groupesAffiches.length > 0" @ion-change="basculerTous">
                     Tous
                   </ion-checkbox>
                 </li>
@@ -82,7 +83,8 @@
             <p v-if="!groupesAffiches.length" class="nb-muted photos__info">Cochez au moins une personne.</p>
 
             <!-- Toujours regroupées par personne, avec le nombre de photos en badge -->
-            <section v-for="groupe in groupesAffiches" :key="groupe.auteurUid" class="photos__personne">
+            <section v-for="groupe in groupesAffiches" :key="groupe.auteurUid" class="photos__personne"
+              :class="{ 'photos__personne--solo': groupe.photos.length === 1 }">
               <h2 class="photos__auteur">
                 <span class="photos__initiale" aria-hidden="true">{{ initiale(groupe.auteurNom) }}</span>
                 <span class="photos__auteur-nom">{{ groupe.auteurNom }}</span>

@@ -173,7 +173,7 @@
   }
   .detail__qr { grid-row: span 2; }
   .detail__partage .nb-muted { align-self: end; }
-  .detail__actions { align-self: start; justify-content: flex-start; }
+  .detail__partage .detail__actions { align-self: start; justify-content: flex-start; }
 }
 /* 220px : assez grand pour un scan à ~30-40 cm, sans dépasser un écran de 360px */
 .detail__qr {
