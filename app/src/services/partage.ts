@@ -2,7 +2,7 @@ import { Share } from '@capacitor/share';
 import QRCode from 'qrcode';
 
 export function lienEvenement(id: string): string {
-  return `${window.location.origin}/e/${id}`;
+  return `${window.location.origin}/evenements/${id}`;
 }
 
 export async function copierTexte(texte: string): Promise<void> {
