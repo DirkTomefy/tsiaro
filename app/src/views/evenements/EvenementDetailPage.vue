@@ -42,7 +42,7 @@
             </p>
             <!-- Modification et suppression réservées au créateur -->
             <div v-if="estCreateur" class="detail__gestion">
-              <ion-button fill="outline" size="small" @click="modifier">
+              <ion-button class="detail__modifier" fill="outline" size="small" @click="modifier">
                 <ion-icon slot="start" :icon="createOutline" />
                 Modifier
               </ion-button>
