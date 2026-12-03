@@ -1,3 +1,4 @@
+.photos__conteneur { max-width: var(--content-max-wide); }
 .photos__titre { margin-top: var(--space-3); }
 
 /* Bloc d'ajout : information (pas d'ombre dure), seuls les boutons sont cliquables */
@@ -12,7 +13,7 @@
 }
 .photos__ajout-texte { margin: 0; font-size: var(--text-sm); font-weight: 700; color: var(--color-text); }
 .photos__ajout-boutons { display: flex; flex-wrap: wrap; gap: var(--space-3); }
-.photos__ajout-boutons ion-button { flex: 1 1 120px; margin: 0; }
+.photos__ajout-boutons ion-button { flex: 1 1 120px; max-width: 240px; margin: 0; }
 .photos__ajout > ion-button { margin: 0; }
 
 /* Filtre « Afficher les photos de » : cases à cocher en pilule (.nb-choix dans neo.css) */
@@ -32,20 +33,24 @@
 .photos__info { margin-top: var(--space-6); }
 
 /* Vue « Par personne » : un bloc par auteur */
-.photos__personne + .photos__personne { margin-top: var(--space-8); }
+.photos__personne + .photos__personne {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1.5px solid var(--color-line);
+}
 .photos__auteur {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  margin: 0 0 var(--space-3);
+  margin: 0 0 var(--space-2);
   font-size: var(--text-base);
 }
 .photos__initiale {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border: var(--border);
   border-radius: 50%;
   background: var(--color-accent);

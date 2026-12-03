@@ -12,6 +12,7 @@
   --color-border: #141b4d;
   --color-focus: #e0559a;     /* anneau de focus, visible sur blanc et sur jaune */
   --color-danger: #c2341b;
+  --color-line: rgba(20, 27, 77, 0.2);
 
   /* Typographie */
   --font-display: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
@@ -45,7 +46,9 @@
   --radius-pill: 999px;
   --border-width: 2px;
   --border: var(--border-width) solid var(--color-border);
+  --border-thin: 1.5px solid var(--color-border);
   --shadow-hard: 4px 4px 0 var(--color-border);
+  --shadow-hard-md: 3px 3px 0 var(--color-border);
   --shadow-hard-lg: 6px 6px 0 var(--color-border);
   --shadow-hard-sm: 2px 2px 0 var(--color-border);
   --focus-ring: 3px solid var(--color-focus);
@@ -56,6 +59,7 @@
 
   /* Largeur max du contenu (tablette / ordinateur) */
   --content-max: 640px;
+  --content-max-wide: 1040px;
 
   /* ---- Branchement sur Ionic ---- */
   --ion-font-family: var(--font-body);

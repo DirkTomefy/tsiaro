@@ -69,6 +69,7 @@ h1, h2, h3, ion-title, .nb-title {
 .nb-container {
   max-width: var(--content-max);
   margin: 0 auto;
+  padding-bottom: var(--space-8);
 }
 
 .nb-section { margin-top: var(--space-12); }
@@ -96,7 +97,9 @@ h1, h2, h3, ion-title, .nb-title {
 }
 .nb-hero > * { position: relative; z-index: 1; }
 .nb-hero .nb-badge { margin-bottom: var(--space-4); }
+.nb-hero .nb-title { margin-bottom: var(--space-3); }
 .nb-hero .nb-lead { margin-bottom: var(--space-6); }
+.nb-hero ion-button { margin: 0; --box-shadow: var(--shadow-hard-md); }
 
 /* Formes : cercle vert rogné + étoile rose à 4 branches + confettis */
 .nb-hero::before,
@@ -106,19 +109,19 @@ h1, h2, h3, ion-title, .nb-title {
   pointer-events: none;
 }
 .nb-hero::before {
-  top: -48px;
-  right: -48px;
-  width: 140px;
-  height: 140px;
+  top: -44px;
+  right: -44px;
+  width: 104px;
+  height: 104px;
   border: var(--border);
   border-radius: 50%;
   background: var(--color-primary);
 }
 .nb-hero::after {
-  top: var(--space-6);
-  right: var(--space-6);
-  width: 32px;
-  height: 32px;
+  top: var(--space-4);
+  right: var(--space-4);
+  width: 22px;
+  height: 22px;
   background: var(--color-accent);
   clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
   z-index: 1;
@@ -129,10 +132,15 @@ h1, h2, h3, ion-title, .nb-title {
   background-image:
     radial-gradient(circle, var(--color-accent) 0 4px, transparent 5px),
     radial-gradient(circle, var(--color-sky) 0 3px, transparent 4px),
-    radial-gradient(circle, var(--color-primary) 0 4px, transparent 5px),
-    radial-gradient(circle, var(--color-text) 0 2px, transparent 3px);
-  background-size: 120px 110px, 90px 130px, 140px 95px, 70px 80px;
-  background-position: 10px 20px, 60px 70px, 100px 5px, 30px 50px;
+    radial-gradient(circle, var(--color-text) 0 2px, transparent 3px),
+    radial-gradient(circle, var(--color-accent) 0 3px, transparent 4px);
+  background-repeat: no-repeat;
+  background-size: 12px 12px, 10px 10px, 8px 8px, 10px 10px;
+  background-position:
+    right 28px bottom 52px,
+    right 64px bottom 22px,
+    right 104px bottom 44px,
+    right 20px bottom 16px;
 }
 
 .nb-list {
@@ -284,7 +292,7 @@ ion-button.button-outline {
   --border-width: var(--border-width);
   --border-style: solid;
   --border-color: var(--color-border);
-  --box-shadow: var(--shadow-hard);
+  --box-shadow: var(--shadow-hard-md);
   --padding-start: var(--space-6);
   --padding-end: var(--space-6);
   --background-hover-opacity: 0;
@@ -310,7 +318,7 @@ ion-button.button-small.button-outline {
   ion-button.button-solid:hover,
   ion-button.button-outline:hover {
     transform: translate(-1px, -1px);
-    --box-shadow: var(--shadow-hard-lg);
+    --box-shadow: var(--shadow-hard);
   }
 }
 ion-button.button-solid:active,
@@ -416,9 +424,26 @@ ion-alert.nb-confirmation .alert-button.nb-confirmation__danger { color: var(--c
   text-transform: none;
   letter-spacing: 0;
 }
-/* Variante secondaire (2e menu sous le premier) : option active en rose, plus discrète */
+/* Variante secondaire (2e menu) : fond neutre sans contour, option active en vert, plus discrète */
 .nb-segment ion-label { margin: 0; }
-.nb-segment--secondaire ion-segment-button { --background-checked: var(--color-accent); min-height: 28px; }
+.nb-segment ion-segment-button.ion-focused,
+.nb-segment ion-segment-button:focus-visible { outline: var(--focus-ring); outline-offset: 1px; }
+.nb-segment--secondaire {
+  border-color: transparent;
+  background: var(--color-surface);
+  --background: var(--color-surface);
+}
+.nb-segment--secondaire ion-segment-button {
+  min-height: 30px;
+  border: var(--border-thin);
+  border-color: transparent;
+  color: var(--color-muted);
+  --color: var(--color-muted);
+}
+.nb-segment--secondaire ion-segment-button.segment-button-checked {
+  border-color: var(--color-border);
+  color: var(--color-text);
+}
 
 /* ============ Cases à cocher en pilule (choix multiples) ============ */
 .nb-choix {
@@ -445,6 +470,7 @@ ion-alert.nb-confirmation .alert-button.nb-confirmation__danger { color: var(--c
   font-weight: 700;
 }
 .nb-choix ion-checkbox.checkbox-checked { background: var(--color-primary); }
+.nb-choix ion-checkbox.ion-focused { outline: var(--focus-ring); outline-offset: 2px; }
 .nb-choix ion-checkbox::part(mark) { stroke-linecap: round; stroke-linejoin: round; }
 
 /* Pastille de compteur (onglets, cloche) */
