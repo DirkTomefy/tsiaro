@@ -40,16 +40,27 @@
               <ion-icon :icon="personCircleOutline" aria-hidden="true" />
               Organisé par <strong>{{ evenement.createurNom }}</strong>
             </p>
-            <!-- Modification et suppression réservées au créateur -->
-            <div v-if="estCreateur" class="detail__gestion">
-              <ion-button class="detail__modifier" fill="outline" size="small" @click="modifier">
-                <ion-icon slot="start" :icon="createOutline" />
-                Modifier
+            <div class="detail__gestion">
+              <ion-button class="detail__voir-photos" size="small" @click="voirPhotos">
+                <ion-icon slot="start" :icon="imagesOutline" />
+                Photos
               </ion-button>
-              <ion-button class="detail__supprimer" fill="outline" size="small" @click="onSupprimer">
-                <ion-icon slot="start" :icon="trashOutline" />
-                Supprimer
-              </ion-button>
+              <!-- Modification et suppression réservées au créateur -->
+              <template v-if="estCreateur">
+                <ion-button class="detail__modifier" fill="outline" size="small" @click="modifier">
+                  <ion-icon slot="start" :icon="createOutline" />
+                  Modifier
+                </ion-button>
+                <ion-button
+                  class="detail__supprimer"
+                  fill="outline"
+                  size="small"
+                  aria-label="Supprimer l'événement"
+                  @click="onSupprimer"
+                >
+                  <ion-icon slot="icon-only" :icon="trashOutline" />
+                </ion-button>
+              </template>
             </div>
           </section>
 
@@ -72,7 +83,6 @@
           <details
             v-if="evenement.description || (!chargementParticipation && estParticipant)"
             class="detail__details"
-            open
           >
             <summary class="detail__details-titre">
               Détails
@@ -100,9 +110,13 @@
             </div>
           </section>
 
-          <!-- Inviter : QR code grand et centré (facile à scanner sur téléphone), actions dessous -->
-          <section class="nb-section">
-            <h2 class="nb-subtitle">Inviter</h2>
+          <!-- Inviter : repliable, QR code centré (facile à scanner sur téléphone), actions dessous -->
+          <details class="detail__details detail__inviter">
+            <summary class="detail__details-titre">
+              <ion-icon class="detail__inviter-icone" :icon="qrCodeOutline" aria-hidden="true" />
+              Inviter
+              <ion-icon class="detail__details-fleche" :icon="caretDown" aria-hidden="true" />
+            </summary>
             <div class="detail__partage">
               <img
                 v-if="qrCode"
@@ -124,14 +138,7 @@
                 </ion-button>
               </div>
             </div>
-          </section>
-
-          <section class="nb-section">
-            <ion-button expand="block" @click="voirPhotos">
-              <ion-icon slot="start" :icon="imagesOutline" />
-              {{ estParticipant ? 'Voir et ajouter des photos' : 'Voir les photos' }}
-            </ion-button>
-          </section>
+          </details>
 
           <ModalParticiper
             :ouvert="modalParticiper"
@@ -155,7 +162,7 @@ import {
 } from '@ionic/vue';
 import {
   alertCircleOutline, calendarOutline, checkmarkCircleOutline, copyOutline, createOutline,
-  imagesOutline, locationOutline, personAddOutline, personCircleOutline, shareSocialOutline,
+  imagesOutline, locationOutline, personAddOutline, personCircleOutline, qrCodeOutline, shareSocialOutline,
   trashOutline,
   caretDown,
 } from 'ionicons/icons';

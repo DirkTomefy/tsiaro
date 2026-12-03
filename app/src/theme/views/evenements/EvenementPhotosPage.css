@@ -34,9 +34,6 @@
   padding-right: var(--space-2);
   border-right: 1.5px solid var(--color-line);
 }
-.photos__filtre .nb-choix li:not(.photos__filtre-tous) ion-checkbox.checkbox-checked {
-  background: var(--color-primary-soft);
-}
 .photos__info { margin-top: var(--space-6); }
 
 /* Vue « Par personne » : un bloc par auteur */
