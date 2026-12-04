@@ -29,14 +29,16 @@
           <span class="nb-badge nb-badge--tilt">Bienvenue</span>
           <h1 class="nb-title nb-title--hero">Organisez vos événements <span class="nb-mark">simplement</span>.</h1>
           <p class="nb-lead">Retrouvez vos événements et partagez vos meilleurs moments.</p>
-          <ion-button @click="goToCreate">
-            Créer un événement
-            <ion-icon slot="end" :icon="arrowForwardOutline" />
-          </ion-button>
-          <ion-button fill="outline" @click="scannerQrInvitation">
-            <ion-icon slot="start" :icon="qrCodeOutline" />
-            Scanner un QR code
-          </ion-button>
+          <div class="accueil__hero-actions">
+            <ion-button @click="goToCreate">
+              Créer un événement
+              <ion-icon slot="end" :icon="arrowForwardOutline" />
+            </ion-button>
+            <ion-button v-if="scanDisponible" fill="outline" @click="scannerQrInvitation">
+              <ion-icon slot="start" :icon="qrCodeOutline" />
+              Scanner un QR code
+            </ion-button>
+          </div>
         </section>
 
         <section class="nb-section">
@@ -137,14 +139,13 @@ import {
   logOutOutline, notificationsOutline, shareSocialOutline, timeOutline,
 } from 'ionicons/icons';
 import type { Timestamp } from 'firebase/firestore';
-import { scannerInvitationEvenement } from '@/services/scannerInvitation';
+import { useScannerInvitation } from '@/composables/useScannerInvitation';
 import { useMesEvenements } from '@/composables/useMesEvenements';
 import { useCopieLien } from '@/composables/usePartage';
 import { useNotifications } from '@/composables/useNotifications';
 import { seDeconnecter } from '@/composables/useConnexion';
 import { TYPEEVENEMENTS, type TypeEvenement } from '@/types/tsiaro';
 import { compteARebours } from '@/utils/date';
-import { afficherAlerte } from '@/utils/alerte';
 
 const router = useRouter();
 
@@ -163,6 +164,7 @@ const FILTRES = [
 ] as const;
 const { copierLien } = useCopieLien();
 const { nonLues } = useNotifications();
+const { disponible: scanDisponible, scanner: scannerQrInvitation } = useScannerInvitation();
 
 function goToCreate() {
   router.push({ name: 'evenement-nouveau' });
@@ -170,17 +172,6 @@ function goToCreate() {
 
 function ouvrir(id: string) {
   router.push({ name: 'evenement-detail', params: { id } });
-}
-
-async function scannerQrInvitation() {
-  try {
-    const id = await scannerInvitationEvenement();
-    if (id) await router.push({ name: 'evenement-detail', params: { id } });
-  } catch (e) {
-    console.error('Erreur lors du scan du QR code :', e);
-    const message = e instanceof Error ? e.message : 'Le scan du QR code a échoué.';
-    await afficherAlerte(message, 'erreur', 4000);
-  }
 }
 
 function libelleType(type: TypeEvenement): string {

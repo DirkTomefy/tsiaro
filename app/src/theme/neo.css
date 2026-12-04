@@ -99,7 +99,8 @@ h1, h2, h3, ion-title, .nb-title {
 .nb-hero .nb-badge { margin-bottom: var(--space-4); }
 .nb-hero .nb-title { margin-bottom: var(--space-3); }
 .nb-hero .nb-lead { margin-bottom: var(--space-6); }
-.nb-hero ion-button { margin: 0; --box-shadow: var(--shadow-hard-md); }
+.nb-hero ion-button { margin: 0; }
+.nb-hero ion-button.button-solid { --box-shadow: var(--shadow-hard-md); }
 
 /* Formes : cercle vert rogné + étoile rose à 4 branches + confettis */
 .nb-hero::before,

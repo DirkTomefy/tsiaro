@@ -128,3 +128,9 @@
 /* Cloche des notifications : la pastille se pose sur le coin haut droit de l'icône */
 .accueil__cloche { position: relative; }
 .accueil__cloche-pastille { position: absolute; top: 2px; right: 0; }
+
+.accueil__hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}

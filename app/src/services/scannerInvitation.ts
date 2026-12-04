@@ -5,6 +5,8 @@ type ScannerInstallStates = typeof import('@capacitor-mlkit/barcode-scanning').G
 
 const DELAI_INSTALLATION_MS = 60_000;
 
+export class ErreurScan extends Error {}
+
 function extraireIdEvenement(valeur: string): string | null {
   let url: URL;
   try {
@@ -33,10 +35,10 @@ function installerModuleAndroid(scanner: ScannerPlugin, states: ScannerInstallSt
     let listener: PluginListenerHandle | undefined;
     let termine = false;
     const timeout = setTimeout(() => {
-      terminer(new Error('Le téléchargement du lecteur QR prend trop de temps. Vérifiez votre connexion, puis réessayez.'));
+      terminer(new ErreurScan('Le téléchargement du lecteur QR prend trop de temps. Vérifiez votre connexion, puis réessayez.'));
     }, DELAI_INSTALLATION_MS);
 
-    function terminer(erreur?: Error) {
+    function terminer(erreur?: ErreurScan) {
       if (termine) return;
       termine = true;
       clearTimeout(timeout);
@@ -53,7 +55,7 @@ function installerModuleAndroid(scanner: ScannerPlugin, states: ScannerInstallSt
         state === states.FAILED
         || state === states.CANCELED
       ) {
-        terminer(new Error("Impossible d'installer le lecteur QR. Vérifiez votre connexion, puis réessayez."));
+        terminer(new ErreurScan("Impossible d'installer le lecteur QR. Vérifiez votre connexion, puis réessayez."));
       }
     }).then((handle) => {
       listener = handle;
@@ -63,25 +65,29 @@ function installerModuleAndroid(scanner: ScannerPlugin, states: ScannerInstallSt
       }
       scanner.installGoogleBarcodeScannerModule().catch((e: unknown) => {
         console.error("Erreur d'installation du lecteur QR :", e);
-        terminer(new Error("Impossible d'installer le lecteur QR. Vérifiez votre connexion, puis réessayez."));
+        terminer(new ErreurScan("Impossible d'installer le lecteur QR. Vérifiez votre connexion, puis réessayez."));
       });
     }).catch((e: unknown) => {
       console.error("Impossible de préparer le lecteur QR :", e);
-      terminer(new Error("Impossible de préparer le lecteur QR. Réessayez."));
+      terminer(new ErreurScan("Impossible de préparer le lecteur QR. Réessayez."));
     });
   });
+}
+
+export function scanDisponible(): boolean {
+  return Capacitor.isNativePlatform();
 }
 
 /** Ouvre le lecteur natif et retourne l'identifiant de l'événement contenu dans un QR Tsiaro. */
 export async function scannerInvitationEvenement(): Promise<string | null> {
   if (!Capacitor.isNativePlatform()) {
-    throw new Error('Le scan QR est disponible dans l’application mobile.');
+    throw new ErreurScan('Le scan QR est disponible dans l’application mobile.');
   }
 
   const { BarcodeFormat, BarcodeScanner, GoogleBarcodeScannerModuleInstallState } =
     await import('@capacitor-mlkit/barcode-scanning');
   const { supported } = await BarcodeScanner.isSupported();
-  if (!supported) throw new Error('Le scan QR n’est pas pris en charge sur cet appareil.');
+  if (!supported) throw new ErreurScan('Le scan QR n’est pas pris en charge sur cet appareil.');
 
   if (Capacitor.getPlatform() === 'android') {
     const { available } = await BarcodeScanner.isGoogleBarcodeScannerModuleAvailable();
@@ -90,15 +96,21 @@ export async function scannerInvitationEvenement(): Promise<string | null> {
     }
   }
 
-  const { barcodes } = await BarcodeScanner.scan({
-    formats: [BarcodeFormat.QrCode],
-    autoZoom: true,
-  });
+  let barcodes: Awaited<ReturnType<ScannerPlugin['scan']>>['barcodes'];
+  try {
+    ({ barcodes } = await BarcodeScanner.scan({
+      formats: [BarcodeFormat.QrCode],
+      autoZoom: true,
+    }));
+  } catch (e) {
+    if (/cancel/i.test(String((e as { message?: unknown } | null)?.message ?? ''))) return null;
+    throw e;
+  }
   const valeur = barcodes[0]?.rawValue?.trim();
   if (!valeur) return null;
 
   const id = extraireIdEvenement(valeur);
-  if (!id) throw new Error('Ce QR code ne contient pas un lien d’invitation Tsiaro valide.');
+  if (!id) throw new ErreurScan('Ce QR code ne contient pas un lien d’invitation Tsiaro valide.');
 
   return id;
 }
