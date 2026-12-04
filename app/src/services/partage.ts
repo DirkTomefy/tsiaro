@@ -1,8 +1,10 @@
 import { Share } from '@capacitor/share';
 import QRCode from 'qrcode';
 
+const BASE_URL = import.meta.env.DEPLOY_ONLINE_URL || 'https://tsiaro.vercel.app';
+
 export function lienEvenement(id: string): string {
-  return `${window.location.origin}/evenements/${id}`;
+  return `${BASE_URL}/evenements/${id}`;
 }
 
 export async function copierTexte(texte: string): Promise<void> {
