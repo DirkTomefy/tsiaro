@@ -45,10 +45,16 @@
           <h2 class="nb-subtitle">Vos événements</h2>
           <p class="nb-muted">Ceux que vous organisez et ceux où vous êtes invité.</p>
 
-          <p v-if="chargement" class="nb-muted">Chargement...</p>
+          <p v-if="!evenements.length && etat === 'chargement'" class="nb-muted">Chargement...</p>
 
           <!-- Deux menus : rôle (à moi / invité) puis date (à venir / terminés) -->
           <template v-else-if="evenements.length">
+            <div v-if="alerteReseau" class="accueil__reseau" role="status">
+              <ion-icon :icon="alerteReseau.icone" aria-hidden="true" />
+              <p>{{ alerteReseau.titre }} : la liste n'est peut-être pas à jour.</p>
+              <ion-button fill="outline" size="small" @click="recharger">Réessayer</ion-button>
+            </div>
+
             <div class="accueil__filtres">
               <ion-segment v-model="filtreRole" class="nb-segment" aria-label="Filtrer par rôle">
                 <ion-segment-button v-for="f in FILTRES_ROLE" :key="f.valeur" :value="f.valeur">
@@ -114,6 +120,15 @@
             </ul>
           </template>
 
+          <div v-else-if="alerteReseau" class="nb-empty" role="status">
+            <div class="nb-icon-bubble" aria-hidden="true">
+              <ion-icon :icon="alerteReseau.icone" />
+            </div>
+            <h3>{{ alerteReseau.titre }}</h3>
+            <p class="nb-muted">{{ alerteReseau.message }}</p>
+            <ion-button fill="outline" @click="recharger">Réessayer</ion-button>
+          </div>
+
           <div v-else class="nb-empty">
             <div class="nb-icon-bubble" aria-hidden="true">
               <ion-icon :icon="calendarOutline" />
@@ -129,13 +144,14 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton,
   IonIcon, IonContent, IonSegment, IonSegmentButton, IonLabel, IonBadge,
 } from '@ionic/vue';
 import {
-  arrowForwardOutline, calendarOutline, chevronForwardOutline, locationOutline, qrCodeOutline,
+  alertCircleOutline, arrowForwardOutline, calendarOutline, cellularOutline, cloudOfflineOutline, chevronForwardOutline, locationOutline, qrCodeOutline,
   logOutOutline, notificationsOutline, shareSocialOutline, timeOutline,
 } from 'ionicons/icons';
 import type { Timestamp } from 'firebase/firestore';
@@ -149,7 +165,29 @@ import { compteARebours } from '@/utils/date';
 
 const router = useRouter();
 
-const { evenements, evenementsFiltres, filtre, filtreRole, estAMoi, estTermine, chargement } = useMesEvenements();
+const { evenements, evenementsFiltres, filtre, filtreRole, estAMoi, estTermine, etat, recharger } = useMesEvenements();
+
+const ALERTES_RESEAU = {
+  'hors-ligne': {
+    icone: cloudOfflineOutline,
+    titre: 'Pas de connexion',
+    message: 'Activez le Wi-Fi ou les données mobiles pour voir vos événements.',
+  },
+  'connexion-faible': {
+    icone: cellularOutline,
+    titre: 'Connexion faible',
+    message: 'Le serveur ne répond pas. Vérifiez votre réseau, puis réessayez.',
+  },
+  erreur: {
+    icone: alertCircleOutline,
+    titre: 'Chargement impossible',
+    message: "Vos événements n'ont pas pu être chargés. Réessayez.",
+  },
+} as const;
+
+const alerteReseau = computed(() =>
+  etat.value === 'a-jour' || etat.value === 'chargement' ? null : ALERTES_RESEAU[etat.value]
+);
 
 const FILTRES_ROLE = [
   { valeur: 'tous', label: 'Tous' },

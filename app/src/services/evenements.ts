@@ -96,18 +96,19 @@ export async function getEvenement(id: string): Promise<Evenement | null> {
 
 export function ecouterMesEvenements(
   uid: string,
-  callback: (evenements: Evenement[]) => void
+  callback: (evenements: Evenement[], depuisCache: boolean) => void,
+  enErreur: (erreur: Error) => void
 ): Unsubscribe {
   const q = query(
     collection(DB, COLLECTION),
     where("createurUid", "==", uid)
   );
 
-  return onSnapshot(q, (snapshot) => {
+  return onSnapshot(q, { includeMetadataChanges: true }, (snapshot) => {
     const evenements = snapshot.docs.map((d) => ({
       id: d.id,
       ...(d.data() as EvenementFirestore),
     }));
-    callback(evenements);
-  });
+    callback(evenements, snapshot.metadata.fromCache);
+  }, enErreur);
 }

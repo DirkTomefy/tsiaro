@@ -3,36 +3,100 @@ import { onIonViewWillEnter, onIonViewWillLeave } from '@ionic/vue';
 import type { Unsubscribe } from 'firebase/firestore';
 import { auth } from '@/services/firebase';
 import { ecouterMesEvenements, getEvenement } from '@/services/evenements';
+import { ecouterReseau, estEnLigne } from '@/services/reseau';
 import { lireEvenementsRejoints } from '@/services/stockage';
 import type { Evenement } from '@/types/tsiaro';
 import { joursAvant } from '@/utils/date';
 
 export type FiltreEvenements = 'tous' | 'a-venir' | 'termines';
 export type FiltreRole = 'tous' | 'moi' | 'invite';
+export type EtatDonnees = 'chargement' | 'a-jour' | 'hors-ligne' | 'connexion-faible' | 'erreur';
+
+const DELAI_SERVEUR_MS = 8_000;
 
 export function useMesEvenements() {
   const crees = ref<Evenement[]>([]); // temps réel (Firestore)
   const rejoints = ref<Evenement[]>([]); // ids gardés sur l'appareil, rechargés à chaque entrée
-  const chargement = ref(true);
+  const enLigne = ref(estEnLigne());
+  const serveurConfirme = ref(false);
+  const rejointsCharges = ref(false);
+  const rejointsInjoignables = ref(false);
+  const delaiDepasse = ref(false);
+  const erreur = ref(false);
   let desabonner: Unsubscribe | null = null;
+  let arreterReseau: (() => void) | null = null;
+  let minuteur: ReturnType<typeof setTimeout> | undefined;
+  let tentative = 0;
 
   async function chargerRejoints() {
+    const courante = tentative;
     const ids = await lireEvenementsRejoints();
     const resultats = await Promise.allSettled(ids.map((id) => getEvenement(id)));
-    rejoints.value = resultats
+    if (courante !== tentative) return;
+    const injoignables = new Set(
+      ids.filter((_, i) => {
+        const r = resultats[i];
+        return r.status === 'rejected' && r.reason?.code !== 'permission-denied';
+      })
+    );
+    const lus = resultats
       .map((r) => (r.status === 'fulfilled' ? r.value : null))
-      .filter((e): e is Evenement => e !== null); // supprimé ou illisible : ignoré
+      .filter((e): e is Evenement => e !== null);
+    rejoints.value = [...lus, ...rejoints.value.filter((e) => injoignables.has(e.id))];
+    rejointsInjoignables.value = injoignables.size > 0;
+    rejointsCharges.value = true;
   }
 
-  // Abonnement à l'entrée de la vue, désabonnement à la sortie (cycle de vie Ionic)
-  onIonViewWillEnter(() => {
-    chargerRejoints().catch((e) => console.error(e));
-    const uid = auth.currentUser?.uid;
-    if (!uid || desabonner) return;
-    desabonner = ecouterMesEvenements(uid, (liste) => {
-      crees.value = liste;
-      chargement.value = false;
+  function arreter() {
+    tentative += 1;
+    clearTimeout(minuteur);
+    desabonner?.();
+    desabonner = null;
+  }
+
+  function charger() {
+    arreter();
+    serveurConfirme.value = false;
+    rejointsCharges.value = false;
+    rejointsInjoignables.value = false;
+    delaiDepasse.value = false;
+    erreur.value = false;
+    enLigne.value = estEnLigne();
+    minuteur = setTimeout(() => { delaiDepasse.value = true; }, DELAI_SERVEUR_MS);
+
+    chargerRejoints().catch((e) => {
+      console.error(e);
+      erreur.value = true;
     });
+    const uid = auth.currentUser?.uid;
+    if (!uid) return;
+    desabonner = ecouterMesEvenements(
+      uid,
+      (liste, depuisCache) => {
+        if (!depuisCache || liste.length) crees.value = liste;
+        serveurConfirme.value = !depuisCache;
+      },
+      (e) => {
+        console.error(e);
+        erreur.value = true;
+      }
+    );
+  }
+
+  const etat = computed<EtatDonnees>(() => {
+    if (!enLigne.value) return 'hors-ligne';
+    if (erreur.value) return 'erreur';
+    if (serveurConfirme.value && rejointsCharges.value && !rejointsInjoignables.value) return 'a-jour';
+    if (rejointsInjoignables.value || delaiDepasse.value) return 'connexion-faible';
+    return 'chargement';
+  });
+
+  onIonViewWillEnter(() => {
+    arreterReseau ??= ecouterReseau((connecte) => {
+      if (connecte) charger();
+      else enLigne.value = false;
+    });
+    charger();
   });
 
   /** Créés + rejoints, sans doublon, triés par date croissante. */
@@ -43,8 +107,9 @@ export function useMesEvenements() {
   });
 
   onIonViewWillLeave(() => {
-    desabonner?.();
-    desabonner = null;
+    arreter();
+    arreterReseau?.();
+    arreterReseau = null;
   });
 
   
@@ -74,5 +139,5 @@ export function useMesEvenements() {
 
   const estTermine = (e: Evenement) => joursAvant(e.date.toDate()) < 0;
 
-  return { evenements, evenementsFiltres, filtre, filtreRole, estAMoi, estTermine, chargement };
+  return { evenements, evenementsFiltres, filtre, filtreRole, estAMoi, estTermine, etat, recharger: charger };
 }
