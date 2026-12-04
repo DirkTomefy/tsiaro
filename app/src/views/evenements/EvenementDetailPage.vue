@@ -5,7 +5,7 @@
         <ion-buttons slot="start">
           <ion-back-button default-href="/accueil" text="" />
         </ion-buttons>
-        <ion-title>Détails de l'événement</ion-title>
+        <ion-title>Détails</ion-title>
         <!-- Accès direct aux photos, toujours visible : le header reste fixe au scroll -->
         <ion-buttons v-if="evenement" slot="end">
           <ion-button class="detail__photos" aria-label="Voir les photos" @click="voirPhotos">
