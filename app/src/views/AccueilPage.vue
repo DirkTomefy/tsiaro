@@ -33,6 +33,10 @@
             Créer un événement
             <ion-icon slot="end" :icon="arrowForwardOutline" />
           </ion-button>
+          <ion-button fill="outline" @click="scannerQrInvitation">
+            <ion-icon slot="start" :icon="qrCodeOutline" />
+            Scanner un QR code
+          </ion-button>
         </section>
 
         <section class="nb-section">
@@ -129,16 +133,18 @@ import {
   IonIcon, IonContent, IonSegment, IonSegmentButton, IonLabel, IonBadge,
 } from '@ionic/vue';
 import {
-  arrowForwardOutline, calendarOutline, chevronForwardOutline, locationOutline,
+  arrowForwardOutline, calendarOutline, chevronForwardOutline, locationOutline, qrCodeOutline,
   logOutOutline, notificationsOutline, shareSocialOutline, timeOutline,
 } from 'ionicons/icons';
 import type { Timestamp } from 'firebase/firestore';
+import { scannerInvitationEvenement } from '@/services/scannerInvitation';
 import { useMesEvenements } from '@/composables/useMesEvenements';
 import { useCopieLien } from '@/composables/usePartage';
 import { useNotifications } from '@/composables/useNotifications';
 import { seDeconnecter } from '@/composables/useConnexion';
 import { TYPEEVENEMENTS, type TypeEvenement } from '@/types/tsiaro';
 import { compteARebours } from '@/utils/date';
+import { afficherAlerte } from '@/utils/alerte';
 
 const router = useRouter();
 
@@ -164,6 +170,17 @@ function goToCreate() {
 
 function ouvrir(id: string) {
   router.push({ name: 'evenement-detail', params: { id } });
+}
+
+async function scannerQrInvitation() {
+  try {
+    const id = await scannerInvitationEvenement();
+    if (id) await router.push({ name: 'evenement-detail', params: { id } });
+  } catch (e) {
+    console.error('Erreur lors du scan du QR code :', e);
+    const message = e instanceof Error ? e.message : 'Le scan du QR code a échoué.';
+    await afficherAlerte(message, 'erreur', 4000);
+  }
 }
 
 function libelleType(type: TypeEvenement): string {
