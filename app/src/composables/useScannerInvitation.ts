@@ -1,10 +1,9 @@
 import { useRouter } from 'vue-router';
-import { ErreurScan, scanDisponible, scannerInvitationEvenement } from '@/services/scannerInvitation';
+import { ErreurScan, scannerInvitationEvenement } from '@/services/scannerInvitation';
 import { afficherAlerte } from '@/utils/alerte';
 
 export function useScannerInvitation() {
   const router = useRouter();
-  const disponible = scanDisponible();
 
   async function scanner() {
     try {
@@ -17,5 +16,5 @@ export function useScannerInvitation() {
     }
   }
 
-  return { disponible, scanner };
+  return { scanner };
 }

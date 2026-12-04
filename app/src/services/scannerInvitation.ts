@@ -74,10 +74,6 @@ function installerModuleAndroid(scanner: ScannerPlugin, states: ScannerInstallSt
   });
 }
 
-export function scanDisponible(): boolean {
-  return Capacitor.isNativePlatform();
-}
-
 /** Ouvre le lecteur natif et retourne l'identifiant de l'événement contenu dans un QR Tsiaro. */
 export async function scannerInvitationEvenement(): Promise<string | null> {
   if (!Capacitor.isNativePlatform()) {

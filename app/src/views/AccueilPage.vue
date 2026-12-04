@@ -34,7 +34,7 @@
               Créer un événement
               <ion-icon slot="end" :icon="arrowForwardOutline" />
             </ion-button>
-            <ion-button v-if="scanDisponible" fill="outline" @click="scannerQrInvitation">
+            <ion-button fill="outline" @click="scannerQrInvitation">
               <ion-icon slot="start" :icon="qrCodeOutline" />
               Scanner un QR code
             </ion-button>
@@ -164,7 +164,7 @@ const FILTRES = [
 ] as const;
 const { copierLien } = useCopieLien();
 const { nonLues } = useNotifications();
-const { disponible: scanDisponible, scanner: scannerQrInvitation } = useScannerInvitation();
+const { scanner: scannerQrInvitation } = useScannerInvitation();
 
 function goToCreate() {
   router.push({ name: 'evenement-nouveau' });
